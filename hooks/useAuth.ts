@@ -23,8 +23,6 @@ export const useAuth = (): UseAuthReturn => {
   const [error, setError] = useState<string | null>(null)
   const { user } = useUser()
 
-  console.log('user', user)
-
   const signInPhoneNumber = async (
     countryCode: string,
     phoneNumber: string,

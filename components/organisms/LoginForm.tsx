@@ -1,7 +1,7 @@
-import { ThemedText } from '@/components/ThemedText'
 import { ThemedView } from '@/components/ThemedView'
 import { COUNTRY_CODES, CountryCode } from '@/constants/countryCodes'
 import { useAuth } from '@/hooks/useAuth'
+import { useTheme } from '@/hooks/useTheme'
 import React, { useState } from 'react'
 import {
   FlatList,
@@ -17,7 +17,7 @@ interface LoginFormProps {
   onLoginSuccess?: () => void
 }
 
-export function LoginForm({ onLoginSuccess }: LoginFormProps) {
+export const LoginForm = ({ onLoginSuccess }: LoginFormProps) => {
   const [selectedCountry, setSelectedCountry] = useState<CountryCode>(
     COUNTRY_CODES[0],
   )
@@ -26,6 +26,7 @@ export function LoginForm({ onLoginSuccess }: LoginFormProps) {
   const [showCountryPicker, setShowCountryPicker] = useState(false)
   const [step, setStep] = useState<'phone' | 'verification'>('phone')
   const [localError, setLocalError] = useState<string>('')
+  const { colors } = useTheme()
 
   const { signInPhoneNumber, verifyCode, isAuthenticated, isLoading, error } =
     useAuth()
@@ -87,16 +88,18 @@ export function LoginForm({ onLoginSuccess }: LoginFormProps) {
   if (step === 'verification') {
     return (
       <ThemedView style={styles.container}>
-        <ThemedText type="subtitle" style={styles.title}>
+        <Text style={[styles.title, { color: colors.text }]}>
           Enter Verification Code
-        </ThemedText>
+        </Text>
 
-        <ThemedText style={styles.subtitle}>
+        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
           We sent a code to {selectedCountry.dialCode} {phoneNumber}
-        </ThemedText>
+        </Text>
 
         <View style={styles.formGroup}>
-          <ThemedText style={styles.label}>Verification Code</ThemedText>
+          <Text style={[styles.label, { color: colors.text }]}>
+            Verification Code
+          </Text>
           <TextInput
             style={[styles.input, displayError && styles.inputError]}
             value={verificationCode}
@@ -111,9 +114,7 @@ export function LoginForm({ onLoginSuccess }: LoginFormProps) {
           />
         </View>
 
-        {displayError && (
-          <ThemedText style={styles.errorText}>{displayError}</ThemedText>
-        )}
+        {displayError && <Text style={styles.errorText}>{displayError}</Text>}
 
         <TouchableOpacity
           style={[
@@ -123,9 +124,9 @@ export function LoginForm({ onLoginSuccess }: LoginFormProps) {
           onPress={handleVerifyCode}
           disabled={isLoading}
         >
-          <ThemedText style={styles.submitButtonText}>
+          <Text style={styles.submitButtonText}>
             {isLoading ? 'Verifying...' : 'Verify Code'}
-          </ThemedText>
+          </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -135,9 +136,7 @@ export function LoginForm({ onLoginSuccess }: LoginFormProps) {
             setLocalError('')
           }}
         >
-          <ThemedText style={styles.backButtonText}>
-            Back to Phone Number
-          </ThemedText>
+          <Text style={styles.backButtonText}>Back to Phone Number</Text>
         </TouchableOpacity>
       </ThemedView>
     )
@@ -145,25 +144,25 @@ export function LoginForm({ onLoginSuccess }: LoginFormProps) {
 
   return (
     <ThemedView style={styles.container}>
-      <ThemedText type="subtitle" style={styles.title}>
+      <Text style={[styles.title, { color: colors.text }]}>
         Sign In with Phone Number
-      </ThemedText>
+      </Text>
 
       <View style={styles.formGroup}>
-        <ThemedText style={styles.label}>Country</ThemedText>
+        <Text style={[styles.label, { color: colors.text }]}>Country</Text>
         <TouchableOpacity
           style={styles.countrySelector}
           onPress={() => setShowCountryPicker(true)}
         >
           <Text style={styles.countryFlag}>{selectedCountry.flag}</Text>
-          <ThemedText style={styles.countrySelectorText}>
+          <Text style={[styles.countrySelectorText, { color: colors.text }]}>
             {selectedCountry.name} ({selectedCountry.dialCode})
-          </ThemedText>
+          </Text>
         </TouchableOpacity>
       </View>
 
       <View style={styles.formGroup}>
-        <ThemedText style={styles.label}>Phone Number</ThemedText>
+        <Text style={[styles.label, { color: colors.text }]}>Phone Number</Text>
         <View
           style={[
             styles.phoneInputContainer,
@@ -185,18 +184,16 @@ export function LoginForm({ onLoginSuccess }: LoginFormProps) {
         </View>
       </View>
 
-      {displayError && (
-        <ThemedText style={styles.errorText}>{displayError}</ThemedText>
-      )}
+      {displayError && <Text style={styles.errorText}>{displayError}</Text>}
 
       <TouchableOpacity
         style={[styles.submitButton, isLoading && styles.submitButtonDisabled]}
         onPress={handleSendCode}
         disabled={isLoading}
       >
-        <ThemedText style={styles.submitButtonText}>
+        <Text style={styles.submitButtonText}>
           {isLoading ? 'Sending...' : 'Send Verification Code'}
-        </ThemedText>
+        </Text>
       </TouchableOpacity>
 
       <Modal
@@ -206,12 +203,14 @@ export function LoginForm({ onLoginSuccess }: LoginFormProps) {
       >
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
-            <ThemedText type="subtitle">Select Country</ThemedText>
+            <Text style={[styles.modalTitle, { color: colors.text }]}>
+              Select Country
+            </Text>
             <TouchableOpacity
               style={styles.closeButton}
               onPress={() => setShowCountryPicker(false)}
             >
-              <ThemedText style={styles.closeButtonText}>Close</ThemedText>
+              <Text style={styles.closeButtonText}>Close</Text>
             </TouchableOpacity>
           </View>
           <FlatList
@@ -233,6 +232,8 @@ const styles = StyleSheet.create({
     marginVertical: 16,
   },
   title: {
+    fontSize: 20,
+    fontWeight: 'bold',
     marginBottom: 8,
     textAlign: 'center',
   },
@@ -240,6 +241,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: 20,
     opacity: 0.7,
+    fontSize: 16,
   },
   formGroup: {
     marginBottom: 16,
@@ -340,6 +342,10 @@ const styles = StyleSheet.create({
     padding: 20,
     borderBottomWidth: 1,
     borderBottomColor: '#ddd',
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
   },
   closeButton: {
     padding: 8,

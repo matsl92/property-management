@@ -92,7 +92,6 @@ export const UserProvider: FC<UserProviderProps> = ({ children }) => {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async authUser => {
-      console.log('authUser', authUser)
       if (authUser) {
         try {
           await createUser(authUser.uid)

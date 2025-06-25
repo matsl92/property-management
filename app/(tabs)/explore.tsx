@@ -1,14 +1,16 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { Image } from 'expo-image'
+import { Platform, StyleSheet, Text } from 'react-native'
 
-import { Collapsible } from '@/components/Collapsible';
-import { ExternalLink } from '@/components/ExternalLink';
-import ParallaxScrollView from '@/components/ParallaxScrollView';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
-import { IconSymbol } from '@/components/ui/IconSymbol';
+import { Collapsible } from '@/components/Collapsible'
+import { ExternalLink } from '@/components/ExternalLink'
+import ParallaxScrollView from '@/components/ParallaxScrollView'
+import { ThemedView } from '@/components/ThemedView'
+import { IconSymbol } from '@/components/ui/IconSymbol'
+import { useTheme } from '@/hooks/useTheme'
 
 export default function TabTwoScreen() {
+  const { colors } = useTheme()
+
   return (
     <ParallaxScrollView
       headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
@@ -19,81 +21,113 @@ export default function TabTwoScreen() {
           name="chevron.left.forwardslash.chevron.right"
           style={styles.headerImage}
         />
-      }>
+      }
+    >
       <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Explore</ThemedText>
+        <Text style={[styles.title, { color: colors.text }]}>Explore</Text>
       </ThemedView>
-      <ThemedText>This app includes example code to help you get started.</ThemedText>
+      <Text style={[styles.text, { color: colors.text }]}>
+        This app includes example code to help you get started.
+      </Text>
       <Collapsible title="File-based routing">
-        <ThemedText>
+        <Text style={[styles.text, { color: colors.text }]}>
           This app has two screens:{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
-        </ThemedText>
-        <ThemedText>
-          The layout file in <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{' '}
+          <Text style={[styles.semiBold, { color: colors.text }]}>
+            app/(tabs)/index.tsx
+          </Text>{' '}
+          and{' '}
+          <Text style={[styles.semiBold, { color: colors.text }]}>
+            app/(tabs)/explore.tsx
+          </Text>
+        </Text>
+        <Text style={[styles.text, { color: colors.text }]}>
+          The layout file in{' '}
+          <Text style={[styles.semiBold, { color: colors.text }]}>
+            app/(tabs)/_layout.tsx
+          </Text>{' '}
           sets up the tab navigator.
-        </ThemedText>
+        </Text>
         <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
+          <Text style={styles.link}>Learn more</Text>
         </ExternalLink>
       </Collapsible>
       <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
-          You can open this project on Android, iOS, and the web. To open the web version, press{' '}
-          <ThemedText type="defaultSemiBold">w</ThemedText> in the terminal running this project.
-        </ThemedText>
+        <Text style={[styles.text, { color: colors.text }]}>
+          You can open this project on Android, iOS, and the web. To open the
+          web version, press{' '}
+          <Text style={[styles.semiBold, { color: colors.text }]}>w</Text> in
+          the terminal running this project.
+        </Text>
       </Collapsible>
       <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the <ThemedText type="defaultSemiBold">@2x</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to provide files for
-          different screen densities
-        </ThemedText>
-        <Image source={require('@/assets/images/react-logo.png')} style={{ alignSelf: 'center' }} />
+        <Text style={[styles.text, { color: colors.text }]}>
+          For static images, you can use the{' '}
+          <Text style={[styles.semiBold, { color: colors.text }]}>@2x</Text> and{' '}
+          <Text style={[styles.semiBold, { color: colors.text }]}>@3x</Text>{' '}
+          suffixes to provide files for different screen densities
+        </Text>
+        <Image
+          source={require('@/assets/images/react-logo.png')}
+          style={{ alignSelf: 'center' }}
+        />
         <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
+          <Text style={styles.link}>Learn more</Text>
         </ExternalLink>
       </Collapsible>
       <Collapsible title="Custom fonts">
-        <ThemedText>
-          Open <ThemedText type="defaultSemiBold">app/_layout.tsx</ThemedText> to see how to load{' '}
-          <ThemedText style={{ fontFamily: 'SpaceMono' }}>
+        <Text style={[styles.text, { color: colors.text }]}>
+          Open{' '}
+          <Text style={[styles.semiBold, { color: colors.text }]}>
+            app/_layout.tsx
+          </Text>{' '}
+          to see how to load{' '}
+          <Text style={[styles.customFont, { color: colors.text }]}>
             custom fonts such as this one.
-          </ThemedText>
-        </ThemedText>
+          </Text>
+        </Text>
         <ExternalLink href="https://docs.expo.dev/versions/latest/sdk/font">
-          <ThemedText type="link">Learn more</ThemedText>
+          <Text style={styles.link}>Learn more</Text>
         </ExternalLink>
       </Collapsible>
       <Collapsible title="Light and dark mode components">
-        <ThemedText>
+        <Text style={[styles.text, { color: colors.text }]}>
           This template has light and dark mode support. The{' '}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook lets you inspect
-          what the user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-        </ThemedText>
+          <Text style={[styles.semiBold, { color: colors.text }]}>
+            useColorScheme()
+          </Text>{' '}
+          hook lets you inspect what the user&apos;s current color scheme is,
+          and so you can adjust UI colors accordingly.
+        </Text>
         <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
+          <Text style={styles.link}>Learn more</Text>
         </ExternalLink>
       </Collapsible>
       <Collapsible title="Animations">
-        <ThemedText>
+        <Text style={[styles.text, { color: colors.text }]}>
           This template includes an example of an animated component. The{' '}
-          <ThemedText type="defaultSemiBold">components/HelloWave.tsx</ThemedText> component uses
-          the powerful <ThemedText type="defaultSemiBold">react-native-reanimated</ThemedText>{' '}
+          <Text style={[styles.semiBold, { color: colors.text }]}>
+            components/HelloWave.tsx
+          </Text>{' '}
+          component uses the powerful{' '}
+          <Text style={[styles.semiBold, { color: colors.text }]}>
+            react-native-reanimated
+          </Text>{' '}
           library to create a waving hand animation.
-        </ThemedText>
+        </Text>
         {Platform.select({
           ios: (
-            <ThemedText>
-              The <ThemedText type="defaultSemiBold">components/ParallaxScrollView.tsx</ThemedText>{' '}
+            <Text style={[styles.text, { color: colors.text }]}>
+              The{' '}
+              <Text style={[styles.semiBold, { color: colors.text }]}>
+                components/ParallaxScrollView.tsx
+              </Text>{' '}
               component provides a parallax effect for the header image.
-            </ThemedText>
+            </Text>
           ),
         })}
       </Collapsible>
     </ParallaxScrollView>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -107,4 +141,28 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 8,
   },
-});
+  title: {
+    fontSize: 32,
+    fontWeight: 'bold',
+    lineHeight: 32,
+  },
+  text: {
+    fontSize: 16,
+    lineHeight: 24,
+  },
+  semiBold: {
+    fontSize: 16,
+    lineHeight: 24,
+    fontWeight: '600',
+  },
+  link: {
+    lineHeight: 30,
+    fontSize: 16,
+    color: '#0a7ea4',
+  },
+  customFont: {
+    fontFamily: 'SpaceMono',
+    fontSize: 16,
+    lineHeight: 24,
+  },
+})
