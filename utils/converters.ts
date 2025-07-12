@@ -4,44 +4,31 @@ import {
   APIExpense,
   APIFound,
   APIInvestment,
-  APIOperatingExpense,
   APIRent,
   APIUser,
   Expense,
   Found,
   Investment,
-  OperatingExpense,
   Rent,
   User,
 } from '@/types/models'
 
-export const convertAPIUserToUser = (
-  userId: string,
-  apiUser: APIUser,
-): User => {
+export const convertAPIUserToUser = (id: string, apiUser: APIUser): User => {
   return {
-    id: userId,
+    id,
     email: apiUser.email,
     displayName: apiUser.displayName,
-    photoURL: apiUser.photoURL,
     createdAt: new Date(apiUser.createdAt),
     updatedAt: new Date(apiUser.updatedAt),
   }
 }
 
-export const convertAPIOperatingExpenseToOperatingExpense = (
-  apiOperatingExpense: APIOperatingExpense,
-): OperatingExpense => {
+export const convertAPIFoundToFound = (
+  id: string,
+  apiFound: APIFound,
+): Found => {
   return {
-    ...apiOperatingExpense,
-    date: new Date(apiOperatingExpense.date),
-    createdAt: new Date(apiOperatingExpense.createdAt),
-    updatedAt: new Date(apiOperatingExpense.updatedAt),
-  }
-}
-
-export const convertAPIFoundToFound = (apiFound: APIFound): Found => {
-  return {
+    id,
     ...apiFound,
     date: new Date(apiFound.date),
     createdAt: new Date(apiFound.createdAt),
@@ -50,9 +37,11 @@ export const convertAPIFoundToFound = (apiFound: APIFound): Found => {
 }
 
 export const convertAPIInvestmentToInvestment = (
+  id: string,
   apiInvestment: APIInvestment,
 ): Investment => {
   return {
+    id,
     ...apiInvestment,
     date: new Date(apiInvestment.date),
     createdAt: new Date(apiInvestment.createdAt),
@@ -60,16 +49,24 @@ export const convertAPIInvestmentToInvestment = (
   }
 }
 
-export const convertAPIAccountToAccount = (apiAccount: APIAccount): Account => {
+export const convertAPIAccountToAccount = (
+  id: string,
+  apiAccount: APIAccount,
+): Account => {
   return {
+    id,
     ...apiAccount,
     createdAt: new Date(apiAccount.createdAt),
     updatedAt: new Date(apiAccount.updatedAt),
   }
 }
 
-export const convertAPIExpenseToExpense = (apiExpense: APIExpense): Expense => {
+export const convertAPIExpenseToExpense = (
+  id: string,
+  apiExpense: APIExpense,
+): Expense => {
   return {
+    id,
     ...apiExpense,
     date: new Date(apiExpense.date),
     createdAt: new Date(apiExpense.createdAt),
@@ -77,10 +74,12 @@ export const convertAPIExpenseToExpense = (apiExpense: APIExpense): Expense => {
   }
 }
 
-export const convertAPIRentToRent = (apiRent: APIRent): Rent => {
+export const convertAPIRentToRent = (id: string, apiRent: APIRent): Rent => {
   return {
+    id,
     ...apiRent,
-    date: new Date(apiRent.date),
+    start: new Date(apiRent.start),
+    end: new Date(apiRent.end),
     createdAt: new Date(apiRent.createdAt),
     updatedAt: new Date(apiRent.updatedAt),
   }
