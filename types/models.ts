@@ -4,13 +4,18 @@ export type Currency = 'USD' | 'COP'
 
 export type CategoryNature = 'lost' | 'maintained'
 
-export type APIMovement =
+type WithId<T> = T & {
+  id: string
+}
+
+type GenericMovement<Timestamp> =
   | {
       type: 'expense'
       expenseId: string
       amount: number
       from: string // accountId
       to: null
+      date: Timestamp
     }
   | {
       type: 'rent'
@@ -18,6 +23,7 @@ export type APIMovement =
       amount: number
       from: null
       to: string // accountId
+      date: Timestamp
     }
   | {
       type: 'foundToInvestment'
@@ -25,6 +31,7 @@ export type APIMovement =
       amount: number
       from: string // foundId
       to: string // investmentId
+      date: Timestamp
     }
   | {
       type: 'accountToAccount'
@@ -32,12 +39,8 @@ export type APIMovement =
       amount: number
       from: string // accountId
       to: string // accountId
+      date: Timestamp
     }
-
-// Generic types
-type WithId<T> = T & {
-  id: string
-}
 
 type GenericUser<Timestamp> = {
   email: string
@@ -50,7 +53,6 @@ type GenericAccount<Timestamp> = {
   name: string
   balance: number
   currency: Currency
-  movements: string[] // movementId[]
   createdAt: Timestamp
   updatedAt: Timestamp
 }
@@ -77,7 +79,6 @@ type GenericRent<Timestamp> = {
 }
 
 type GenericInvestment<Timestamp> = {
-  movements: string[] // movementId[]
   totalAmount: number
   description: string
   date: Timestamp
@@ -86,7 +87,6 @@ type GenericInvestment<Timestamp> = {
 }
 
 type GenericFound<Timestamp> = {
-  movements: string[] // movementId[]
   initialAmount: number
   availableAmount: number
   investorId: string
@@ -95,7 +95,8 @@ type GenericFound<Timestamp> = {
   updatedAt: Timestamp
 }
 
-// API types
+export type APIMovement = GenericMovement<string>
+
 export type APIExpense = GenericExpense<string>
 
 export type APIRent = GenericRent<string>
@@ -118,7 +119,6 @@ export type APICategory = {
   categoryNature: CategoryNature
 }
 
-// Non-prefixed types
 export type Expense = WithId<GenericExpense<Date>>
 
 export type Rent = WithId<GenericRent<Date>>
@@ -127,7 +127,7 @@ export type Investment = WithId<GenericInvestment<Date>>
 
 export type Found = WithId<GenericFound<Date>>
 
-export type Movement = WithId<APIMovement>
+export type Movement = WithId<GenericMovement<Date>>
 
 export type User = WithId<GenericUser<Date>>
 

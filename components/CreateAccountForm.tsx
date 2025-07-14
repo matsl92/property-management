@@ -47,7 +47,6 @@ export const CreateAccountForm = ({
         name: name.trim(),
         balance: balanceNumber,
         currency,
-        movements: [],
         createdAt: now,
         updatedAt: now,
       }
