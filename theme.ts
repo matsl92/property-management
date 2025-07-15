@@ -3,8 +3,8 @@ import {
   DefaultTheme,
 } from '@react-navigation/native'
 
-const tintColorLight = '#0a7ea4'
-const tintColorDark = '#fff'
+const tintColorLight = '#131c13'
+const tintColorDark = '#d5e9f7'
 
 const baseColors = {
   primary: '#5D5FEF',
@@ -17,50 +17,44 @@ const baseColors = {
 
 const lightColors = {
   ...baseColors,
+  background: '#EEEFE0',
+  backgroundSecondary: '#D1D8BE',
+  backgroundTertiary: '#A7C1A8',
   text: '#11181C',
-  textSecondary: '#6C757D',
-  textTertiary: '#909599',
-  background: '#fff',
-  backgroundSecondary: '#F8F9FA',
-  backgroundTertiary: '#F1F3F5',
+  textSecondary: '#21292e',
+  textTertiary: '#323b40',
   tint: tintColorLight,
-  icon: '#687076',
-  iconSecondary: '#909599',
-  tabIconDefault: '#687076',
   tabIconSelected: tintColorLight,
-  card: '#fff',
-  cardSecondary: '#FAFAFA',
-  border: '#E9ECEF',
-  borderLight: '#F1F3F5',
-  notification: '#FF3B30',
-  backdrop: 'rgba(0, 0, 0, 0.5)',
-  placeholder: '#ADB5BD',
-  shadow: 'rgba(0, 0, 0, 0.1)',
+  icon: '#11181C',
+  iconSecondary: '#21292e',
+  tabIconDefault: '#323b40',
+  borderPrimary: '#C8D0C8',
+  borderSecondary: '#DDE4DD',
+  backdrop: 'rgba(17, 28, 17, 0.5)',
+  placeholder: '#8A9A8A',
+  shadow: 'rgba(19, 28, 19, 0.12)',
 }
 
 type AppColors = typeof lightColors
 
 export const darkColors: AppColors = {
   ...baseColors,
-  text: '#ECEDEE',
-  textSecondary: '#ADB5BD',
-  textTertiary: '#888E94',
-  background: '#000',
-  backgroundSecondary: '#121212',
-  backgroundTertiary: '#1E1E1E',
+  background: '#051926',
+  backgroundSecondary: '#0f2738',
+  backgroundTertiary: '#214057',
+  text: '#e9f1f7',
+  textSecondary: '#d3e4f2',
+  textTertiary: '#a9bbc9',
   tint: tintColorDark,
-  icon: '#9BA1A6',
-  iconSecondary: '#767C82',
-  tabIconDefault: '#9BA1A6',
   tabIconSelected: tintColorDark,
-  card: '#2a2f38',
-  cardSecondary: '#343A40',
-  border: '#2A2A2A',
-  borderLight: '#3A3A3A',
-  notification: '#FF453A',
-  backdrop: 'rgba(0, 0, 0, 0.7)',
-  placeholder: '#666666',
-  shadow: 'rgba(255, 255, 255, 0.05)',
+  icon: '#e9f1f7',
+  iconSecondary: '#d3e4f2',
+  tabIconDefault: '#a9bbc9',
+  borderPrimary: '#1A3A4A',
+  borderSecondary: '#2A4A5A',
+  backdrop: 'rgba(221, 224, 226, 0.75)',
+  placeholder: '#5A7A8A',
+  shadow: 'rgba(213, 233, 247, 0.08)',
 }
 
 const spacing = {
