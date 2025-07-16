@@ -1,168 +1,565 @@
-import { Image } from 'expo-image'
-import { Platform, StyleSheet, Text } from 'react-native'
-
-import { Collapsible } from '@/components/Collapsible'
-import { ExternalLink } from '@/components/ExternalLink'
-import ParallaxScrollView from '@/components/ParallaxScrollView'
-import { ThemedView } from '@/components/ThemedView'
+import { Button } from '@/components/atoms/Button'
+import { InputField } from '@/components/atoms/InputField'
+import { Label } from '@/components/atoms/Label'
+import { LoadingIndicator } from '@/components/atoms/LoadingIndicator'
+import { Switch } from '@/components/atoms/Switch'
 import { IconSymbol } from '@/components/ui/IconSymbol'
 import { useTheme } from '@/hooks/useTheme'
+import React, { useState } from 'react'
+import { ScrollView, StyleSheet, View } from 'react-native'
 
-export default function TabTwoScreen() {
-  const { colors } = useTheme()
+export default function ExploreScreen() {
+  const { colors, spacing } = useTheme()
+  const [switchValue, setSwitchValue] = useState(false)
+  const [asyncSwitchValue, setAsyncSwitchValue] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
+  const [inputValue, setInputValue] = useState('')
+
+  const handleAsyncSwitch = async (value: boolean) => {
+    await new Promise(resolve => setTimeout(resolve, 1000))
+    setAsyncSwitchValue(value)
+  }
+
+  const handleAsyncButton = async () => {
+    setIsLoading(true)
+    await new Promise(resolve => setTimeout(resolve, 2000))
+    setIsLoading(false)
+  }
 
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
-      headerImage={
-        <IconSymbol
-          size={310}
-          color="#808080"
-          name="chevron.left.forwardslash.chevron.right"
-          style={styles.headerImage}
-        />
-      }
+    <ScrollView
+      style={[styles.container, { backgroundColor: colors.background }]}
     >
-      <ThemedView style={styles.titleContainer}>
-        <Text style={[styles.title, { color: colors.text }]}>Explore</Text>
-      </ThemedView>
-      <Text style={[styles.text, { color: colors.text }]}>
-        This app includes example code to help you get started.
-      </Text>
-      <Collapsible title="File-based routing">
-        <Text style={[styles.text, { color: colors.text }]}>
-          This app has two screens:{' '}
-          <Text style={[styles.semiBold, { color: colors.text }]}>
-            app/(tabs)/index.tsx
-          </Text>{' '}
-          and{' '}
-          <Text style={[styles.semiBold, { color: colors.text }]}>
-            app/(tabs)/explore.tsx
-          </Text>
-        </Text>
-        <Text style={[styles.text, { color: colors.text }]}>
-          The layout file in{' '}
-          <Text style={[styles.semiBold, { color: colors.text }]}>
-            app/(tabs)/_layout.tsx
-          </Text>{' '}
-          sets up the tab navigator.
-        </Text>
-        <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <Text style={styles.link}>Learn more</Text>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Android, iOS, and web support">
-        <Text style={[styles.text, { color: colors.text }]}>
-          You can open this project on Android, iOS, and the web. To open the
-          web version, press{' '}
-          <Text style={[styles.semiBold, { color: colors.text }]}>w</Text> in
-          the terminal running this project.
-        </Text>
-      </Collapsible>
-      <Collapsible title="Images">
-        <Text style={[styles.text, { color: colors.text }]}>
-          For static images, you can use the{' '}
-          <Text style={[styles.semiBold, { color: colors.text }]}>@2x</Text> and{' '}
-          <Text style={[styles.semiBold, { color: colors.text }]}>@3x</Text>{' '}
-          suffixes to provide files for different screen densities
-        </Text>
-        <Image
-          source={require('@/assets/images/react-logo.png')}
-          style={{ alignSelf: 'center' }}
+      <View
+        style={[
+          styles.header,
+          {
+            backgroundColor: colors.backgroundSecondary,
+            padding: spacing.lg,
+          },
+        ]}
+      >
+        <IconSymbol
+          size={40}
+          color={colors.primary}
+          name="sparkles"
+          style={{ marginBottom: spacing.sm }}
         />
-        <ExternalLink href="https://reactnative.dev/docs/images">
-          <Text style={styles.link}>Learn more</Text>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Custom fonts">
-        <Text style={[styles.text, { color: colors.text }]}>
-          Open{' '}
-          <Text style={[styles.semiBold, { color: colors.text }]}>
-            app/_layout.tsx
-          </Text>{' '}
-          to see how to load{' '}
-          <Text style={[styles.customFont, { color: colors.text }]}>
-            custom fonts such as this one.
-          </Text>
-        </Text>
-        <ExternalLink href="https://docs.expo.dev/versions/latest/sdk/font">
-          <Text style={styles.link}>Learn more</Text>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Light and dark mode components">
-        <Text style={[styles.text, { color: colors.text }]}>
-          This template has light and dark mode support. The{' '}
-          <Text style={[styles.semiBold, { color: colors.text }]}>
-            useColorScheme()
-          </Text>{' '}
-          hook lets you inspect what the user&apos;s current color scheme is,
-          and so you can adjust UI colors accordingly.
-        </Text>
-        <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <Text style={styles.link}>Learn more</Text>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Animations">
-        <Text style={[styles.text, { color: colors.text }]}>
-          This template includes an example of an animated component. The{' '}
-          <Text style={[styles.semiBold, { color: colors.text }]}>
-            components/HelloWave.tsx
-          </Text>{' '}
-          component uses the powerful{' '}
-          <Text style={[styles.semiBold, { color: colors.text }]}>
-            react-native-reanimated
-          </Text>{' '}
-          library to create a waving hand animation.
-        </Text>
-        {Platform.select({
-          ios: (
-            <Text style={[styles.text, { color: colors.text }]}>
-              The{' '}
-              <Text style={[styles.semiBold, { color: colors.text }]}>
-                components/ParallaxScrollView.tsx
-              </Text>{' '}
-              component provides a parallax effect for the header image.
-            </Text>
-          ),
-        })}
-      </Collapsible>
-    </ParallaxScrollView>
+        <Label variant="primary" size="xlarge" weight="bold">
+          Component Showcase
+        </Label>
+        <Label
+          variant="secondary"
+          size="medium"
+          style={{ marginTop: spacing.xs }}
+        >
+          Explore all atomic components and their variations
+        </Label>
+      </View>
+
+      <View style={{ padding: spacing.md }}>
+        <View style={{ marginBottom: spacing.xl }}>
+          <Label
+            variant="primary"
+            size="large"
+            weight="semibold"
+            style={{ marginBottom: spacing.md }}
+          >
+            Buttons
+          </Label>
+
+          <View style={{ marginBottom: spacing.lg }}>
+            <Label
+              variant="secondary"
+              size="medium"
+              weight="medium"
+              style={{ marginBottom: spacing.sm }}
+            >
+              Variants
+            </Label>
+            <View
+              style={[
+                styles.row,
+                {
+                  gap: spacing.sm,
+                  marginBottom: spacing.sm,
+                },
+              ]}
+            >
+              <Button title="Primary" onPress={() => {}} variant="primary" />
+              <Button
+                title="Secondary"
+                onPress={() => {}}
+                variant="secondary"
+              />
+            </View>
+            <View
+              style={[
+                styles.row,
+                {
+                  gap: spacing.sm,
+                  marginBottom: spacing.sm,
+                },
+              ]}
+            >
+              <Button title="Outline" onPress={() => {}} variant="outline" />
+              <Button title="Text" onPress={() => {}} variant="text" />
+            </View>
+          </View>
+
+          <View style={{ marginBottom: spacing.lg }}>
+            <Label
+              variant="secondary"
+              size="medium"
+              weight="medium"
+              style={{ marginBottom: spacing.sm }}
+            >
+              Sizes
+            </Label>
+            <View
+              style={[
+                {
+                  gap: spacing.md,
+                  marginBottom: spacing.sm,
+                },
+              ]}
+            >
+              <Button title="Small Button" onPress={() => {}} size="small" />
+              <Button title="Medium Button" onPress={() => {}} size="medium" />
+              <Button title="Large Button" onPress={() => {}} size="large" />
+            </View>
+          </View>
+
+          <View style={{ marginBottom: spacing.lg }}>
+            <Label
+              variant="secondary"
+              size="medium"
+              weight="medium"
+              style={{ marginBottom: spacing.sm }}
+            >
+              States
+            </Label>
+            <View
+              style={[
+                styles.row,
+                {
+                  gap: spacing.sm,
+                  marginBottom: spacing.sm,
+                },
+              ]}
+            >
+              <Button title="Disabled" onPress={() => {}} disabled />
+              <Button
+                title={isLoading ? 'Loading...' : 'Async Action'}
+                onPress={handleAsyncButton}
+                loading={isLoading}
+              />
+            </View>
+          </View>
+        </View>
+
+        <View style={{ marginBottom: spacing.xl }}>
+          <Label
+            variant="primary"
+            size="large"
+            weight="semibold"
+            style={{ marginBottom: spacing.md }}
+          >
+            Labels
+          </Label>
+
+          <View style={{ marginBottom: spacing.lg }}>
+            <Label
+              variant="secondary"
+              size="medium"
+              weight="medium"
+              style={{ marginBottom: spacing.sm }}
+            >
+              Variants
+            </Label>
+            <View
+              style={[
+                {
+                  gap: spacing.md,
+                  marginBottom: spacing.sm,
+                },
+              ]}
+            >
+              <Label variant="primary">Primary text color</Label>
+              <Label variant="secondary">Secondary text color</Label>
+              <Label variant="tertiary">Tertiary text color</Label>
+              <Label variant="success">Success message</Label>
+              <Label variant="warning">Warning message</Label>
+              <Label variant="error">Error message</Label>
+            </View>
+          </View>
+
+          <View style={{ marginBottom: spacing.lg }}>
+            <Label
+              variant="secondary"
+              size="medium"
+              weight="medium"
+              style={{ marginBottom: spacing.sm }}
+            >
+              Sizes & Weights
+            </Label>
+            <View
+              style={[
+                {
+                  gap: spacing.md,
+                  marginBottom: spacing.sm,
+                },
+              ]}
+            >
+              <Label size="small" weight="normal">
+                Small normal text
+              </Label>
+              <Label size="medium" weight="medium">
+                Medium medium text
+              </Label>
+              <Label size="large" weight="semibold">
+                Large semibold text
+              </Label>
+              <Label size="xlarge" weight="bold">
+                Extra large bold text
+              </Label>
+            </View>
+          </View>
+
+          <View style={{ marginBottom: spacing.lg }}>
+            <Label
+              variant="secondary"
+              size="medium"
+              weight="medium"
+              style={{ marginBottom: spacing.sm }}
+            >
+              Alignment
+            </Label>
+            <View
+              style={[
+                {
+                  gap: spacing.md,
+                  marginBottom: spacing.sm,
+                },
+              ]}
+            >
+              <Label align="left">Left aligned text</Label>
+              <Label align="center">Center aligned text</Label>
+              <Label align="right">Right aligned text</Label>
+            </View>
+          </View>
+        </View>
+
+        <View style={{ marginBottom: spacing.xl }}>
+          <Label
+            variant="primary"
+            size="large"
+            weight="semibold"
+            style={{ marginBottom: spacing.md }}
+          >
+            Switches
+          </Label>
+
+          <View style={{ marginBottom: spacing.lg }}>
+            <Label
+              variant="secondary"
+              size="medium"
+              weight="medium"
+              style={{ marginBottom: spacing.sm }}
+            >
+              Basic Switch
+            </Label>
+            <View style={[styles.switchRow, { marginBottom: spacing.sm }]}>
+              <Label>Toggle me</Label>
+              <Switch value={switchValue} onValueChange={setSwitchValue} />
+            </View>
+          </View>
+
+          <View style={{ marginBottom: spacing.lg }}>
+            <Label
+              variant="secondary"
+              size="medium"
+              weight="medium"
+              style={{ marginBottom: spacing.sm }}
+            >
+              Async Switch (with optimistic updates)
+            </Label>
+            <View style={[styles.switchRow, { marginBottom: spacing.sm }]}>
+              <Label>Async toggle (1s delay)</Label>
+              <Switch
+                value={asyncSwitchValue}
+                onValueChange={handleAsyncSwitch}
+              />
+            </View>
+          </View>
+
+          <View style={{ marginBottom: spacing.lg }}>
+            <Label
+              variant="secondary"
+              size="medium"
+              weight="medium"
+              style={{ marginBottom: spacing.sm }}
+            >
+              Disabled Switch
+            </Label>
+            <View style={[styles.switchRow, { marginBottom: spacing.sm }]}>
+              <Label variant="tertiary">Disabled switch</Label>
+              <Switch value={false} onValueChange={() => {}} disabled />
+            </View>
+          </View>
+        </View>
+
+        <View style={{ marginBottom: spacing.xl }}>
+          <Label
+            variant="primary"
+            size="large"
+            weight="semibold"
+            style={{ marginBottom: spacing.md }}
+          >
+            Input Fields
+          </Label>
+
+          <View style={{ marginBottom: spacing.lg }}>
+            <Label
+              variant="secondary"
+              size="medium"
+              weight="medium"
+              style={{ marginBottom: spacing.sm }}
+            >
+              Variants
+            </Label>
+            <View
+              style={[
+                {
+                  gap: spacing.md,
+                  marginBottom: spacing.sm,
+                },
+              ]}
+            >
+              <InputField
+                label="Default variant"
+                placeholder="Underline style"
+                variant="default"
+                value={inputValue}
+                onChangeText={setInputValue}
+              />
+              <InputField
+                label="Filled variant"
+                placeholder="Filled background"
+                variant="filled"
+              />
+              <InputField
+                label="Outline variant"
+                placeholder="Border outline"
+                variant="outline"
+              />
+            </View>
+          </View>
+
+          <View style={{ marginBottom: spacing.lg }}>
+            <Label
+              variant="secondary"
+              size="medium"
+              weight="medium"
+              style={{ marginBottom: spacing.sm }}
+            >
+              Sizes
+            </Label>
+            <View
+              style={[
+                {
+                  gap: spacing.md,
+                  marginBottom: spacing.sm,
+                },
+              ]}
+            >
+              <InputField
+                label="Small input"
+                placeholder="Small size"
+                size="small"
+                variant="outline"
+              />
+              <InputField
+                label="Medium input"
+                placeholder="Medium size"
+                size="medium"
+                variant="outline"
+              />
+              <InputField
+                label="Large input"
+                placeholder="Large size"
+                size="large"
+                variant="outline"
+              />
+            </View>
+          </View>
+
+          <View style={{ marginBottom: spacing.lg }}>
+            <Label
+              variant="secondary"
+              size="medium"
+              weight="medium"
+              style={{ marginBottom: spacing.sm }}
+            >
+              States & Validation
+            </Label>
+            <View
+              style={[
+                {
+                  gap: spacing.md,
+                  marginBottom: spacing.sm,
+                },
+              ]}
+            >
+              <InputField
+                label="With helper text"
+                placeholder="Enter something"
+                helperText="This is helpful information"
+                variant="outline"
+              />
+              <InputField
+                label="With error"
+                placeholder="This has an error"
+                error="This field is required"
+                variant="outline"
+              />
+              <InputField
+                label="Disabled input"
+                placeholder="Cannot edit this"
+                variant="outline"
+                editable={false}
+              />
+            </View>
+          </View>
+
+          <View style={{ marginBottom: spacing.lg }}>
+            <Label
+              variant="secondary"
+              size="medium"
+              weight="medium"
+              style={{ marginBottom: spacing.sm }}
+            >
+              With Icons
+            </Label>
+            <View
+              style={[
+                {
+                  gap: spacing.md,
+                  marginBottom: spacing.sm,
+                },
+              ]}
+            >
+              <InputField
+                label="With left icon"
+                placeholder="Search..."
+                variant="outline"
+                leftIcon={
+                  <IconSymbol
+                    name="magnifyingglass"
+                    size={20}
+                    color={colors.textSecondary}
+                  />
+                }
+              />
+              <InputField
+                label="With right icon"
+                placeholder="Password"
+                variant="outline"
+                secureTextEntry
+                rightIcon={
+                  <IconSymbol
+                    name="eye.slash"
+                    size={20}
+                    color={colors.textSecondary}
+                  />
+                }
+              />
+            </View>
+          </View>
+        </View>
+
+        <View style={{ marginBottom: spacing.xl }}>
+          <Label
+            variant="primary"
+            size="large"
+            weight="semibold"
+            style={{ marginBottom: spacing.md }}
+          >
+            Loading Indicators
+          </Label>
+
+          <View style={{ marginBottom: spacing.lg }}>
+            <Label
+              variant="secondary"
+              size="medium"
+              weight="medium"
+              style={{ marginBottom: spacing.sm }}
+            >
+              Sizes
+            </Label>
+            <View
+              style={[
+                styles.row,
+                {
+                  gap: spacing.sm,
+                  marginBottom: spacing.sm,
+                },
+              ]}
+            >
+              <LoadingIndicator size="small" />
+              <LoadingIndicator size="medium" />
+              <LoadingIndicator size="large" />
+            </View>
+          </View>
+
+          <View style={{ marginBottom: spacing.lg }}>
+            <Label
+              variant="secondary"
+              size="medium"
+              weight="medium"
+              style={{ marginBottom: spacing.sm }}
+            >
+              With Text
+            </Label>
+            <LoadingIndicator size="medium" text="Loading data..." />
+          </View>
+
+          <View style={{ marginBottom: spacing.lg }}>
+            <Label
+              variant="secondary"
+              size="medium"
+              weight="medium"
+              style={{ marginBottom: spacing.sm }}
+            >
+              Custom Color
+            </Label>
+            <LoadingIndicator
+              size="medium"
+              color={colors.secondary}
+              text="Custom color"
+            />
+          </View>
+        </View>
+      </View>
+    </ScrollView>
   )
 }
 
 const styles = StyleSheet.create({
-  headerImage: {
-    color: '#808080',
-    bottom: -90,
-    left: -35,
-    position: 'absolute',
+  container: {
+    flex: 1,
   },
-  titleContainer: {
+  header: {
+    paddingTop: 60,
+    alignItems: 'center',
+  },
+  row: {
     flexDirection: 'row',
-    gap: 8,
+    flexWrap: 'wrap',
   },
-  title: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    lineHeight: 32,
-  },
-  text: {
-    fontSize: 16,
-    lineHeight: 24,
-  },
-  semiBold: {
-    fontSize: 16,
-    lineHeight: 24,
-    fontWeight: '600',
-  },
-  link: {
-    lineHeight: 30,
-    fontSize: 16,
-    color: '#0a7ea4',
-  },
-  customFont: {
-    fontFamily: 'SpaceMono',
-    fontSize: 16,
-    lineHeight: 24,
+  switchRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
 })

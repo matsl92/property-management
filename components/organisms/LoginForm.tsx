@@ -1,4 +1,6 @@
-import { ThemedView } from '@/components/ThemedView'
+import { Button } from '@/components/atoms/Button'
+import { InputField } from '@/components/atoms/InputField'
+import { Label } from '@/components/atoms/Label'
 import { COUNTRY_CODES, CountryCode } from '@/constants/countryCodes'
 import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/hooks/useTheme'
@@ -7,8 +9,6 @@ import {
   FlatList,
   Modal,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native'
@@ -26,7 +26,7 @@ export const LoginForm = ({ onLoginSuccess }: LoginFormProps) => {
   const [showCountryPicker, setShowCountryPicker] = useState(false)
   const [step, setStep] = useState<'phone' | 'verification'>('phone')
   const [localError, setLocalError] = useState<string>('')
-  const { colors } = useTheme()
+  const { colors, spacing, borderRadius } = useTheme()
 
   const { signInPhoneNumber, verifyCode, isAuthenticated, isLoading, error } =
     useAuth()
@@ -74,12 +74,25 @@ export const LoginForm = ({ onLoginSuccess }: LoginFormProps) => {
 
   const renderCountryItem = ({ item }: { item: CountryCode }) => (
     <TouchableOpacity
-      style={styles.countryItem}
+      style={[
+        styles.countryItem,
+        {
+          borderBottomColor: colors.borderSecondary,
+          padding: spacing.md,
+        },
+      ]}
       onPress={() => handleCountrySelect(item)}
     >
-      <Text style={styles.countryFlag}>{item.flag}</Text>
-      <Text style={styles.countryName}>{item.name}</Text>
-      <Text style={styles.countryCode}>{item.dialCode}</Text>
+      <Label size="large" style={{ marginRight: spacing.sm }}>
+        {item.flag}
+      </Label>
+      <Label
+        variant="primary"
+        style={{ ...styles.countryName, marginLeft: spacing.md }}
+      >
+        {item.name}
+      </Label>
+      <Label variant="secondary">{item.dialCode}</Label>
     </TouchableOpacity>
   )
 
@@ -87,130 +100,190 @@ export const LoginForm = ({ onLoginSuccess }: LoginFormProps) => {
 
   if (step === 'verification') {
     return (
-      <ThemedView style={styles.container}>
-        <Text style={[styles.title, { color: colors.text }]}>
+      <View
+        style={[
+          styles.container,
+          {
+            backgroundColor: colors.card,
+            padding: spacing.lg,
+            borderRadius: borderRadius.lg,
+            marginVertical: spacing.md,
+            marginHorizontal: spacing.md,
+          },
+        ]}
+      >
+        <Label
+          variant="primary"
+          size="large"
+          weight="bold"
+          align="center"
+          style={{ marginBottom: spacing.sm }}
+        >
           Enter Verification Code
-        </Text>
+        </Label>
 
-        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+        <Label
+          variant="secondary"
+          align="center"
+          style={{ marginBottom: spacing.lg }}
+        >
           We sent a code to {selectedCountry.dialCode} {phoneNumber}
-        </Text>
+        </Label>
 
-        <View style={styles.formGroup}>
-          <Text style={[styles.label, { color: colors.text }]}>
-            Verification Code
-          </Text>
-          <TextInput
-            style={[styles.input, displayError && styles.inputError]}
+        <View style={{ marginBottom: spacing.lg }}>
+          <InputField
+            label="Verification Code"
             value={verificationCode}
             onChangeText={text => {
               setVerificationCode(text)
               setLocalError('')
             }}
             placeholder="Enter 6-digit code"
-            placeholderTextColor="#666"
             keyboardType="numeric"
             maxLength={6}
+            variant="outline"
+            error={displayError || undefined}
+            containerStyle={{ marginBottom: spacing.md }}
           />
         </View>
 
-        {displayError && <Text style={styles.errorText}>{displayError}</Text>}
-
-        <TouchableOpacity
-          style={[
-            styles.submitButton,
-            isLoading && styles.submitButtonDisabled,
-          ]}
+        <Button
+          title={isLoading ? 'Verifying...' : 'Verify Code'}
           onPress={handleVerifyCode}
+          loading={isLoading}
           disabled={isLoading}
-        >
-          <Text style={styles.submitButtonText}>
-            {isLoading ? 'Verifying...' : 'Verify Code'}
-          </Text>
-        </TouchableOpacity>
+          variant="primary"
+          size="large"
+        />
 
-        <TouchableOpacity
-          style={styles.backButton}
+        <Button
+          title="Back to Phone Number"
           onPress={() => {
             setStep('phone')
             setLocalError('')
           }}
-        >
-          <Text style={styles.backButtonText}>Back to Phone Number</Text>
-        </TouchableOpacity>
-      </ThemedView>
+          variant="text"
+          size="medium"
+        />
+      </View>
     )
   }
 
   return (
-    <ThemedView style={styles.container}>
-      <Text style={[styles.title, { color: colors.text }]}>
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: colors.card,
+          padding: spacing.lg,
+          borderRadius: borderRadius.lg,
+          marginVertical: spacing.md,
+          marginHorizontal: spacing.md,
+        },
+      ]}
+    >
+      <Label
+        variant="primary"
+        size="large"
+        weight="bold"
+        align="center"
+        style={{ marginBottom: spacing.sm }}
+      >
         Sign In with Phone Number
-      </Text>
+      </Label>
 
-      <View style={styles.formGroup}>
-        <Text style={[styles.label, { color: colors.text }]}>Country</Text>
+      <View style={{ marginBottom: spacing.lg }}>
+        <Label
+          variant="primary"
+          weight="semibold"
+          style={{ marginBottom: spacing.sm }}
+        >
+          Country
+        </Label>
         <TouchableOpacity
-          style={styles.countrySelector}
+          style={[
+            styles.countrySelector,
+            {
+              borderColor: colors.border,
+              backgroundColor: colors.backgroundSecondary,
+              borderRadius: borderRadius.md,
+              padding: spacing.md,
+            },
+          ]}
           onPress={() => setShowCountryPicker(true)}
         >
-          <Text style={styles.countryFlag}>{selectedCountry.flag}</Text>
-          <Text style={[styles.countrySelectorText, { color: colors.text }]}>
+          <Label size="large" style={{ marginRight: spacing.sm }}>
+            {selectedCountry.flag}
+          </Label>
+          <Label variant="primary" style={styles.countrySelectorText}>
             {selectedCountry.name} ({selectedCountry.dialCode})
-          </Text>
+          </Label>
         </TouchableOpacity>
       </View>
 
-      <View style={styles.formGroup}>
-        <Text style={[styles.label, { color: colors.text }]}>Phone Number</Text>
-        <View
-          style={[
-            styles.phoneInputContainer,
-            displayError && styles.inputError,
-          ]}
-        >
-          <Text style={styles.dialCode}>{selectedCountry.dialCode}</Text>
-          <TextInput
-            style={styles.phoneInput}
-            value={phoneNumber}
-            onChangeText={text => {
-              setPhoneNumber(text)
-              setLocalError('')
-            }}
-            placeholder="Enter phone number"
-            placeholderTextColor="#666"
-            keyboardType="phone-pad"
-          />
-        </View>
+      <View style={{ marginBottom: spacing.lg }}>
+        <InputField
+          label="Phone Number"
+          value={phoneNumber}
+          onChangeText={text => {
+            setPhoneNumber(text)
+            setLocalError('')
+          }}
+          placeholder="Enter phone number"
+          keyboardType="phone-pad"
+          variant="outline"
+          error={displayError || undefined}
+          leftIcon={
+            <Label
+              variant="secondary"
+              style={{ paddingHorizontal: spacing.sm }}
+            >
+              {selectedCountry.dialCode}
+            </Label>
+          }
+          containerStyle={{ marginBottom: spacing.md }}
+        />
       </View>
 
-      {displayError && <Text style={styles.errorText}>{displayError}</Text>}
-
-      <TouchableOpacity
-        style={[styles.submitButton, isLoading && styles.submitButtonDisabled]}
+      <Button
+        title={isLoading ? 'Sending...' : 'Send Verification Code'}
         onPress={handleSendCode}
+        loading={isLoading}
         disabled={isLoading}
-      >
-        <Text style={styles.submitButtonText}>
-          {isLoading ? 'Sending...' : 'Send Verification Code'}
-        </Text>
-      </TouchableOpacity>
+        variant="primary"
+        size="large"
+      />
 
       <Modal
         visible={showCountryPicker}
         animationType="slide"
         presentationStyle="pageSheet"
       >
-        <View style={styles.modalContainer}>
-          <View style={styles.modalHeader}>
-            <Text style={[styles.modalTitle, { color: colors.text }]}>
+        <View
+          style={[
+            styles.modalContainer,
+            { backgroundColor: colors.background },
+          ]}
+        >
+          <View
+            style={[
+              styles.modalHeader,
+              {
+                borderBottomColor: colors.border,
+                padding: spacing.lg,
+              },
+            ]}
+          >
+            <Label variant="primary" size="large" weight="bold">
               Select Country
-            </Text>
+            </Label>
             <TouchableOpacity
-              style={styles.closeButton}
+              style={{ padding: spacing.sm }}
               onPress={() => setShowCountryPicker(false)}
             >
-              <Text style={styles.closeButtonText}>Close</Text>
+              <Label variant="primary" weight="semibold">
+                Close
+              </Label>
             </TouchableOpacity>
           </View>
           <FlatList
@@ -221,138 +294,28 @@ export const LoginForm = ({ onLoginSuccess }: LoginFormProps) => {
           />
         </View>
       </Modal>
-    </ThemedView>
+    </View>
   )
 }
 
 const styles = StyleSheet.create({
-  container: {
-    padding: 20,
-    borderRadius: 12,
-    marginVertical: 16,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginBottom: 8,
-    textAlign: 'center',
-  },
-  subtitle: {
-    textAlign: 'center',
-    marginBottom: 20,
-    opacity: 0.7,
-    fontSize: 16,
-  },
-  formGroup: {
-    marginBottom: 16,
-  },
-  label: {
-    fontSize: 16,
-    fontWeight: '600',
-    marginBottom: 8,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 16,
-    backgroundColor: '#f9f9f9',
-    color: '#333',
-  },
-  inputError: {
-    borderColor: '#ff4444',
-    borderWidth: 2,
-  },
+  container: {},
   countrySelector: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    padding: 12,
-    backgroundColor: '#f9f9f9',
-  },
-  countryFlag: {
-    fontSize: 20,
-    marginRight: 8,
   },
   countrySelectorText: {
-    fontSize: 16,
     flex: 1,
-  },
-  phoneInputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    backgroundColor: '#f9f9f9',
-  },
-  dialCode: {
-    padding: 12,
-    fontSize: 16,
-    color: '#333',
-    borderRightWidth: 1,
-    borderRightColor: '#ddd',
-  },
-  phoneInput: {
-    flex: 1,
-    padding: 12,
-    fontSize: 16,
-    color: '#333',
-  },
-  errorText: {
-    color: '#ff4444',
-    fontSize: 14,
-    marginBottom: 16,
-    textAlign: 'center',
-  },
-  submitButton: {
-    backgroundColor: '#007AFF',
-    padding: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-    marginTop: 8,
-  },
-  submitButtonDisabled: {
-    backgroundColor: '#ccc',
-  },
-  submitButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  backButton: {
-    marginTop: 16,
-    alignItems: 'center',
-  },
-  backButtonText: {
-    color: '#007AFF',
-    fontSize: 16,
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: '#fff',
   },
   modalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 20,
     borderBottomWidth: 1,
-    borderBottomColor: '#ddd',
-  },
-  modalTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  closeButton: {
-    padding: 8,
-  },
-  closeButtonText: {
-    color: '#007AFF',
-    fontSize: 16,
   },
   countryList: {
     flex: 1,
@@ -360,18 +323,9 @@ const styles = StyleSheet.create({
   countryItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
   },
   countryName: {
     flex: 1,
-    fontSize: 16,
-    marginLeft: 12,
-    color: '#333',
-  },
-  countryCode: {
-    fontSize: 16,
-    color: '#666',
   },
 })

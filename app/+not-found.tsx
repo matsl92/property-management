@@ -1,9 +1,8 @@
+import { Label } from '@/components/atoms/Label'
+import { useTheme } from '@/hooks/useTheme'
 import { Link, Stack } from 'expo-router'
 import React from 'react'
-import { StyleSheet, Text } from 'react-native'
-
-import { ThemedView } from '@/components/ThemedView'
-import { useTheme } from '@/hooks/useTheme'
+import { StyleSheet, View } from 'react-native'
 
 export default function NotFoundScreen() {
   const { colors } = useTheme()
@@ -11,14 +10,21 @@ export default function NotFoundScreen() {
   return (
     <>
       <Stack.Screen options={{ title: 'Oops!' }} />
-      <ThemedView style={styles.container}>
-        <Text style={[styles.title, { color: colors.text }]}>
+      <View style={[styles.container, { backgroundColor: colors.background }]}>
+        <Label
+          variant="primary"
+          size="large"
+          weight="bold"
+          style={styles.title}
+        >
           This screen does not exist.
-        </Text>
+        </Label>
         <Link href="/" style={styles.link}>
-          <Text style={styles.linkText}>Go to home screen!</Text>
+          <Label variant="primary" style={styles.linkText}>
+            Go to home screen!
+          </Label>
         </Link>
-      </ThemedView>
+      </View>
     </>
   )
 }
@@ -31,17 +37,15 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   title: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    lineHeight: 32,
+    textAlign: 'center',
+    marginBottom: 20,
   },
   link: {
     marginTop: 15,
     paddingVertical: 15,
   },
   linkText: {
-    lineHeight: 30,
     fontSize: 16,
-    color: '#0a7ea4',
+    textAlign: 'center',
   },
 })

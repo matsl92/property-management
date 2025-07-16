@@ -1,22 +1,18 @@
-import { ThemedView } from '@/components/ThemedView'
+import { Button } from '@/components/atoms/Button'
+import { Label } from '@/components/atoms/Label'
+import { LoadingIndicator } from '@/components/atoms/LoadingIndicator'
 import { LoginForm } from '@/components/organisms/LoginForm'
 import { useUser } from '@/contexts/UserContext'
 import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/hooks/useTheme'
 import { Image } from 'expo-image'
 import React from 'react'
-import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native'
+import { ScrollView, StyleSheet, View } from 'react-native'
 
 export default function HomeScreen() {
   const { isAuthenticated, signOut, isLoading } = useAuth()
   const { user, userLoading } = useUser()
-  const { colors } = useTheme()
+  const { colors, spacing, borderRadius } = useTheme()
 
   const handleLoginSuccess = () => {
     console.log('User successfully logged in!')
@@ -27,83 +23,162 @@ export default function HomeScreen() {
   }
 
   const renderUserData = () => (
-    <ThemedView style={styles.userDataContainer}>
-      <Text style={[styles.sectionTitle, { color: colors.text }]}>
+    <View
+      style={[
+        {
+          backgroundColor: colors.card,
+          padding: spacing.lg,
+          borderRadius: borderRadius.lg,
+          marginVertical: spacing.md,
+          marginHorizontal: spacing.md,
+        },
+      ]}
+    >
+      <Label
+        variant="primary"
+        size="large"
+        weight="bold"
+        align="center"
+        style={{ marginBottom: spacing.lg }}
+      >
         User Information
-      </Text>
+      </Label>
 
-      <View style={styles.dataRow}>
-        <Text style={styles.dataLabel}>ID:</Text>
-        <Text style={[styles.dataValue, { color: colors.textSecondary }]}>
+      <View style={[styles.dataRow, { marginBottom: spacing.md }]}>
+        <Label weight="semibold" style={styles.dataLabel}>
+          ID:
+        </Label>
+        <Label variant="secondary" style={styles.dataValue}>
           {user.id || 'Not available'}
-        </Text>
+        </Label>
       </View>
 
-      <View style={styles.dataRow}>
-        <Text style={styles.dataLabel}>Email:</Text>
-        <Text style={[styles.dataValue, { color: colors.textSecondary }]}>
+      <View style={[styles.dataRow, { marginBottom: spacing.md }]}>
+        <Label weight="semibold" style={styles.dataLabel}>
+          Email:
+        </Label>
+        <Label variant="secondary" style={styles.dataValue}>
           {user.email || 'Not provided'}
-        </Text>
+        </Label>
       </View>
 
-      <View style={styles.dataRow}>
-        <Text style={styles.dataLabel}>Display Name:</Text>
-        <Text style={[styles.dataValue, { color: colors.textSecondary }]}>
+      <View style={[styles.dataRow, { marginBottom: spacing.md }]}>
+        <Label weight="semibold" style={styles.dataLabel}>
+          Display Name:
+        </Label>
+        <Label variant="secondary" style={styles.dataValue}>
           {user.displayName || 'Not provided'}
-        </Text>
+        </Label>
       </View>
 
-      <View style={styles.dataRow}>
-        <Text style={styles.dataLabel}>Created At:</Text>
-        <Text style={[styles.dataValue, { color: colors.textSecondary }]}>
+      <View style={[styles.dataRow, { marginBottom: spacing.md }]}>
+        <Label weight="semibold" style={styles.dataLabel}>
+          Created At:
+        </Label>
+        <Label variant="secondary" style={styles.dataValue}>
           {user.createdAt ? user.createdAt.toLocaleString() : 'Not available'}
-        </Text>
+        </Label>
       </View>
 
-      <View style={styles.dataRow}>
-        <Text style={styles.dataLabel}>Updated At:</Text>
-        <Text style={[styles.dataValue, { color: colors.textSecondary }]}>
+      <View style={[styles.dataRow, { marginBottom: spacing.md }]}>
+        <Label weight="semibold" style={styles.dataLabel}>
+          Updated At:
+        </Label>
+        <Label variant="secondary" style={styles.dataValue}>
           {user.updatedAt ? user.updatedAt.toLocaleString() : 'Not available'}
-        </Text>
+        </Label>
       </View>
-    </ThemedView>
+    </View>
   )
 
   if (userLoading) {
     return (
-      <ScrollView style={styles.container}>
-        <ThemedView style={styles.header}>
+      <ScrollView
+        style={[styles.container, { backgroundColor: colors.background }]}
+      >
+        <View
+          style={[
+            styles.header,
+            {
+              backgroundColor: colors.backgroundSecondary,
+              paddingVertical: spacing.xxl,
+              paddingHorizontal: spacing.lg,
+            },
+          ]}
+        >
           <Image
             source={require('@/assets/images/partial-react-logo.png')}
-            style={styles.logo}
+            style={[styles.logo, { marginBottom: spacing.md }]}
           />
-          <Text style={styles.title}>Property Management</Text>
-          <Text style={styles.subtitle}>Loading...</Text>
-        </ThemedView>
+          <Label
+            variant="primary"
+            size="xlarge"
+            weight="bold"
+            align="center"
+            style={{ marginBottom: spacing.sm }}
+          >
+            Property Management
+          </Label>
+          <Label variant="secondary" align="center">
+            Loading...
+          </Label>
+        </View>
 
-        <ThemedView style={styles.loadingContainer}>
-          <Text style={[styles.loadingText, { color: colors.textSecondary }]}>
-            Loading user data...
-          </Text>
-        </ThemedView>
+        <View
+          style={[
+            styles.loadingContainer,
+            {
+              backgroundColor: colors.card,
+              padding: spacing.lg,
+              marginTop: spacing.xxl + spacing.sm,
+              marginHorizontal: spacing.md,
+              borderRadius: borderRadius.lg,
+            },
+          ]}
+        >
+          <LoadingIndicator
+            size="large"
+            text="Loading user data..."
+            style={{ padding: spacing.lg }}
+          />
+        </View>
       </ScrollView>
     )
   }
 
   return (
-    <ScrollView style={styles.container}>
-      <ThemedView style={styles.header}>
+    <ScrollView
+      style={[styles.container, { backgroundColor: colors.background }]}
+    >
+      <View
+        style={[
+          styles.header,
+          {
+            backgroundColor: colors.backgroundSecondary,
+            paddingVertical: spacing.xxl,
+            paddingHorizontal: spacing.lg,
+          },
+        ]}
+      >
         <Image
           source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.logo}
+          style={[styles.logo, { marginBottom: spacing.md }]}
         />
-        <Text style={styles.title}>Property Management</Text>
-        <Text style={styles.subtitle}>
+        <Label
+          variant="primary"
+          size="xlarge"
+          weight="bold"
+          align="center"
+          style={{ marginBottom: spacing.sm }}
+        >
+          Property Management
+        </Label>
+        <Label variant="secondary" align="center" style={styles.subtitle}>
           {isAuthenticated
             ? `Welcome back! Manage your accounts, expenses, and investments`
             : 'Sign in to manage your accounts, expenses, and investments'}
-        </Text>
-      </ThemedView>
+        </Label>
+      </View>
 
       {!isAuthenticated ? (
         <LoginForm onLoginSuccess={handleLoginSuccess} />
@@ -111,20 +186,25 @@ export default function HomeScreen() {
         <>
           {renderUserData()}
 
-          <ThemedView style={styles.signOutContainer}>
-            <TouchableOpacity
-              style={[
-                styles.signOutButton,
-                isLoading && styles.signOutButtonDisabled,
-              ]}
+          <View
+            style={[
+              {
+                backgroundColor: colors.card,
+                padding: spacing.lg,
+                marginHorizontal: spacing.md,
+                marginBottom: spacing.lg,
+                borderRadius: borderRadius.lg,
+              },
+            ]}
+          >
+            <Button
+              title={isLoading ? 'Signing Out...' : 'Sign Out'}
               onPress={handleSignOut}
+              loading={isLoading}
               disabled={isLoading}
-            >
-              <Text style={styles.signOutButtonText}>
-                {isLoading ? 'Signing Out...' : 'Sign Out'}
-              </Text>
-            </TouchableOpacity>
-          </ThemedView>
+              variant="primary"
+            />
+          </View>
         </>
       )}
     </ScrollView>
@@ -134,86 +214,28 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
   },
   header: {
     alignItems: 'center',
-    paddingVertical: 40,
-    paddingHorizontal: 20,
-    backgroundColor: '#A1CEDC',
   },
   logo: {
     height: 80,
     width: 120,
-    marginBottom: 16,
-  },
-  title: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    lineHeight: 32,
-    marginBottom: 8,
-    textAlign: 'center',
-    color: '#1D3D47',
   },
   subtitle: {
-    textAlign: 'center',
-    fontSize: 16,
-    color: '#1D3D47',
     opacity: 0.8,
   },
   loadingContainer: {
-    padding: 20,
     alignItems: 'center',
-    marginTop: 50,
-  },
-  loadingText: {
-    fontSize: 16,
-    opacity: 0.7,
-  },
-  userDataContainer: {
-    padding: 20,
-    borderRadius: 12,
-    marginVertical: 16,
-    marginHorizontal: 16,
-  },
-  sectionTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginBottom: 20,
-    textAlign: 'center',
   },
   dataRow: {
     flexDirection: 'row',
-    marginBottom: 12,
     alignItems: 'flex-start',
   },
   dataLabel: {
-    fontSize: 16,
-    fontWeight: '600',
     width: 120,
-    color: '#333',
   },
   dataValue: {
-    fontSize: 16,
     flex: 1,
-  },
-  signOutContainer: {
-    padding: 20,
-    marginHorizontal: 16,
-    marginBottom: 20,
-  },
-  signOutButton: {
-    backgroundColor: '#FF3B30',
-    padding: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-  },
-  signOutButtonDisabled: {
-    backgroundColor: '#ccc',
-  },
-  signOutButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
   },
 })

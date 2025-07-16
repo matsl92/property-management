@@ -28,11 +28,13 @@ const lightColors = {
   icon: '#11181C',
   iconSecondary: '#21292e',
   tabIconDefault: '#323b40',
-  borderPrimary: '#C8D0C8',
+  border: '#C8D0C8',
   borderSecondary: '#DDE4DD',
   backdrop: 'rgba(17, 28, 17, 0.5)',
   placeholder: '#8A9A8A',
   shadow: 'rgba(19, 28, 19, 0.12)',
+  notification: '#FF453A',
+  card: '#EEEFE0',
 }
 
 type AppColors = typeof lightColors
@@ -50,11 +52,13 @@ export const darkColors: AppColors = {
   icon: '#e9f1f7',
   iconSecondary: '#d3e4f2',
   tabIconDefault: '#a9bbc9',
-  borderPrimary: '#1A3A4A',
+  border: '#1A3A4A',
   borderSecondary: '#2A4A5A',
   backdrop: 'rgba(221, 224, 226, 0.75)',
   placeholder: '#5A7A8A',
   shadow: 'rgba(213, 233, 247, 0.08)',
+  notification: '#FF453A',
+  card: '#051926',
 }
 
 const spacing = {
