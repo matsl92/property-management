@@ -1,22 +1,16 @@
 import { Button } from '@/components/atoms/Button'
 import { Label } from '@/components/atoms/Label'
 import { LoadingIndicator } from '@/components/atoms/LoadingIndicator'
-import { LoginForm } from '@/components/organisms/LoginForm'
 import { useUser } from '@/contexts/UserContext'
 import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/hooks/useTheme'
 import { Image } from 'expo-image'
-import React from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
 
-export default function HomeScreen() {
-  const { isAuthenticated, signOut, isLoading } = useAuth()
+export default function DashboardScreen() {
+  const { signOut, isLoading } = useAuth()
   const { user, userLoading } = useUser()
   const { colors, spacing, borderRadius } = useTheme()
-
-  const handleLoginSuccess = () => {
-    console.log('User successfully logged in!')
-  }
 
   const handleSignOut = async () => {
     await signOut()
@@ -117,7 +111,7 @@ export default function HomeScreen() {
             align="center"
             style={{ marginBottom: spacing.sm }}
           >
-            Property Management
+            Dashboard
           </Label>
           <Label variant="secondary" align="center">
             Loading...
@@ -171,42 +165,34 @@ export default function HomeScreen() {
           align="center"
           style={{ marginBottom: spacing.sm }}
         >
-          Property Management
+          Dashboard
         </Label>
         <Label variant="secondary" align="center" style={styles.subtitle}>
-          {isAuthenticated
-            ? `Welcome back! Manage your accounts, expenses, and investments`
-            : 'Sign in to manage your accounts, expenses, and investments'}
+          Welcome back! Manage your accounts, expenses, and investments
         </Label>
       </View>
 
-      {!isAuthenticated ? (
-        <LoginForm onLoginSuccess={handleLoginSuccess} />
-      ) : (
-        <>
-          {renderUserData()}
+      {renderUserData()}
 
-          <View
-            style={[
-              {
-                backgroundColor: colors.card,
-                padding: spacing.lg,
-                marginHorizontal: spacing.md,
-                marginBottom: spacing.lg,
-                borderRadius: borderRadius.lg,
-              },
-            ]}
-          >
-            <Button
-              title={isLoading ? 'Signing Out...' : 'Sign Out'}
-              onPress={handleSignOut}
-              loading={isLoading}
-              disabled={isLoading}
-              variant="primary"
-            />
-          </View>
-        </>
-      )}
+      <View
+        style={[
+          {
+            backgroundColor: colors.card,
+            padding: spacing.lg,
+            marginHorizontal: spacing.md,
+            marginBottom: spacing.lg,
+            borderRadius: borderRadius.lg,
+          },
+        ]}
+      >
+        <Button
+          title={isLoading ? 'Signing Out...' : 'Sign Out'}
+          onPress={handleSignOut}
+          loading={isLoading}
+          disabled={isLoading}
+          variant="primary"
+        />
+      </View>
     </ScrollView>
   )
 }

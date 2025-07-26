@@ -1,11 +1,22 @@
 import { UserProvider } from '@/contexts/UserContext'
+import { useAuth } from '@/hooks/useAuth'
 import { DarkTheme, LightTheme } from '@/theme'
 import { ThemeProvider } from '@react-navigation/native'
 import { useFonts } from 'expo-font'
-import { Stack } from 'expo-router'
+import { Redirect, Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { useColorScheme } from 'react-native'
 import 'react-native-reanimated'
+
+function RootLayoutNav() {
+  const { isAuthenticated } = useAuth()
+
+  if (isAuthenticated) {
+    return <Redirect href="/(tabs)/dashboard" />
+  } else {
+    return <Redirect href="/sign-in" />
+  }
+}
 
 export default function RootLayout() {
   const colorScheme = useColorScheme()
@@ -21,8 +32,10 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : LightTheme}>
       <UserProvider>
-        <Stack>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <RootLayoutNav />
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="sign-in" />
+          <Stack.Screen name="(tabs)" />
           <Stack.Screen name="+not-found" />
         </Stack>
         <StatusBar style="auto" />
