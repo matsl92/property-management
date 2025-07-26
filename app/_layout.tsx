@@ -1,3 +1,4 @@
+import { I18nProvider } from '@/contexts/I18nContext'
 import { UserProvider } from '@/contexts/UserContext'
 import { useAuth } from '@/hooks/useAuth'
 import { DarkTheme, LightTheme } from '@/theme'
@@ -31,15 +32,17 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : LightTheme}>
-      <UserProvider>
-        <RootLayoutNav />
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="sign-in" />
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="+not-found" />
-        </Stack>
-        <StatusBar style="auto" />
-      </UserProvider>
+      <I18nProvider>
+        <UserProvider>
+          <RootLayoutNav />
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="sign-in" />
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="+not-found" />
+          </Stack>
+          <StatusBar style="auto" />
+        </UserProvider>
+      </I18nProvider>
     </ThemeProvider>
   )
 }

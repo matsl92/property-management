@@ -2,9 +2,10 @@ import { Button } from '@/components/atoms/Button'
 import { InputField } from '@/components/atoms/InputField'
 import { Label } from '@/components/atoms/Label'
 import { COUNTRY_CODES, CountryCode } from '@/constants/countryCodes'
+import { useI18n } from '@/contexts/I18nContext'
 import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/hooks/useTheme'
-import React, { useState } from 'react'
+import { useCallback, useState } from 'react'
 import {
   FlatList,
   Modal,
@@ -17,42 +18,71 @@ interface LoginFormProps {
   onLoginSuccess?: () => void
 }
 
+type FormStep = 'phone' | 'verification'
+
 export const LoginForm = ({ onLoginSuccess }: LoginFormProps) => {
+  const { i18n } = useI18n()
+  const { colors, spacing, borderRadius } = useTheme()
+  const { signInPhoneNumber, verifyCode, isAuthenticated, isLoading, error } =
+    useAuth()
+
   const [selectedCountry, setSelectedCountry] = useState<CountryCode>(
     COUNTRY_CODES[0],
   )
   const [phoneNumber, setPhoneNumber] = useState('')
   const [verificationCode, setVerificationCode] = useState('')
-  const [showCountryPicker, setShowCountryPicker] = useState(false)
-  const [step, setStep] = useState<'phone' | 'verification'>('phone')
+  const [currentStep, setCurrentStep] = useState<FormStep>('phone')
   const [localError, setLocalError] = useState<string>('')
-  const { colors, spacing, borderRadius } = useTheme()
+  const [showCountryPicker, setShowCountryPicker] = useState(false)
 
-  const { signInPhoneNumber, verifyCode, isAuthenticated, isLoading, error } =
-    useAuth()
-
-  const handleSendCode = async () => {
+  const clearErrors = useCallback(() => {
     setLocalError('')
+  }, [])
+
+  const handlePhoneNumberChange = useCallback(
+    (text: string) => {
+      setPhoneNumber(text)
+      clearErrors()
+    },
+    [clearErrors],
+  )
+
+  const handleVerificationCodeChange = useCallback(
+    (text: string) => {
+      setVerificationCode(text)
+      clearErrors()
+    },
+    [clearErrors],
+  )
+
+  const handleSendCode = useCallback(async () => {
+    clearErrors()
 
     if (!phoneNumber.trim()) {
-      setLocalError('Please enter a phone number')
+      setLocalError(i18n.t('auth:signIn.errors.phoneRequired'))
       return
     }
 
     try {
       await signInPhoneNumber(selectedCountry.dialCode, phoneNumber.trim())
-      setStep('verification')
+      setCurrentStep('verification')
     } catch (err) {
       console.error('Failed to send verification code:', err)
-      setLocalError('Failed to send verification code. Please try again.')
+      setLocalError(i18n.t('auth:signIn.errors.sendCodeFailed'))
     }
-  }
+  }, [
+    clearErrors,
+    phoneNumber,
+    selectedCountry.dialCode,
+    signInPhoneNumber,
+    i18n,
+  ])
 
-  const handleVerifyCode = async () => {
-    setLocalError('')
+  const handleVerifyCode = useCallback(async () => {
+    clearErrors()
 
     if (!verificationCode.trim()) {
-      setLocalError('Please enter the verification code')
+      setLocalError(i18n.t('auth:signIn.errors.codeRequired'))
       return
     }
 
@@ -63,111 +93,57 @@ export const LoginForm = ({ onLoginSuccess }: LoginFormProps) => {
       }
     } catch (err) {
       console.error('Failed to verify code:', err)
-      setLocalError('Invalid verification code. Please try again.')
+      setLocalError(i18n.t('auth:signIn.errors.verifyCodeFailed'))
     }
-  }
+  }, [
+    clearErrors,
+    verificationCode,
+    verifyCode,
+    isAuthenticated,
+    onLoginSuccess,
+    i18n,
+  ])
 
-  const handleCountrySelect = (country: CountryCode) => {
+  const handleBackToPhone = useCallback(() => {
+    setCurrentStep('phone')
+    setVerificationCode('')
+    clearErrors()
+  }, [clearErrors])
+
+  const handleCountrySelect = useCallback((country: CountryCode) => {
     setSelectedCountry(country)
     setShowCountryPicker(false)
-  }
+  }, [])
 
-  const renderCountryItem = ({ item }: { item: CountryCode }) => (
-    <TouchableOpacity
-      style={[
-        styles.countryItem,
-        {
-          borderBottomColor: colors.borderSecondary,
-          padding: spacing.md,
-        },
-      ]}
-      onPress={() => handleCountrySelect(item)}
-    >
-      <Label size="large" style={{ marginRight: spacing.sm }}>
-        {item.flag}
-      </Label>
-      <Label
-        variant="primary"
-        style={{ ...styles.countryName, marginLeft: spacing.md }}
+  const renderCountryItem = useCallback(
+    ({ item }: { item: CountryCode }) => (
+      <TouchableOpacity
+        style={[
+          styles.countryItem,
+          {
+            borderBottomColor: colors.borderSecondary,
+            padding: spacing.md,
+          },
+        ]}
+        onPress={() => handleCountrySelect(item)}
       >
-        {item.name}
-      </Label>
-      <Label variant="secondary">{item.dialCode}</Label>
-    </TouchableOpacity>
+        <Label size="large" style={{ marginRight: spacing.sm }}>
+          {item.flag}
+        </Label>
+        <Label
+          variant="primary"
+          style={{ ...styles.countryName, marginLeft: spacing.md }}
+        >
+          {item.name}
+        </Label>
+        <Label variant="secondary">{item.dialCode}</Label>
+      </TouchableOpacity>
+    ),
+    [colors.borderSecondary, spacing, handleCountrySelect],
   )
 
   const displayError = localError || error
-
-  if (step === 'verification') {
-    return (
-      <View
-        style={[
-          styles.container,
-          {
-            backgroundColor: colors.card,
-            padding: spacing.lg,
-            borderRadius: borderRadius.lg,
-            marginVertical: spacing.md,
-            marginHorizontal: spacing.md,
-          },
-        ]}
-      >
-        <Label
-          variant="primary"
-          size="large"
-          weight="bold"
-          align="center"
-          style={{ marginBottom: spacing.sm }}
-        >
-          Enter Verification Code
-        </Label>
-
-        <Label
-          variant="secondary"
-          align="center"
-          style={{ marginBottom: spacing.lg }}
-        >
-          We sent a code to {selectedCountry.dialCode} {phoneNumber}
-        </Label>
-
-        <View style={{ marginBottom: spacing.lg }}>
-          <InputField
-            label="Verification Code"
-            value={verificationCode}
-            onChangeText={text => {
-              setVerificationCode(text)
-              setLocalError('')
-            }}
-            placeholder="Enter 6-digit code"
-            keyboardType="numeric"
-            maxLength={6}
-            variant="outline"
-            error={displayError || undefined}
-            containerStyle={{ marginBottom: spacing.md }}
-          />
-        </View>
-
-        <Button
-          title={isLoading ? 'Verifying...' : 'Verify Code'}
-          onPress={handleVerifyCode}
-          loading={isLoading}
-          disabled={isLoading}
-          variant="primary"
-          size="large"
-        />
-
-        <Button
-          title="Back to Phone Number"
-          onPress={() => {
-            setStep('phone')
-            setLocalError('')
-          }}
-          variant="text"
-          size="medium"
-        />
-      </View>
-    )
-  }
+  const fullPhoneNumber = `${selectedCountry.dialCode} ${phoneNumber}`
 
   return (
     <View
@@ -182,77 +158,138 @@ export const LoginForm = ({ onLoginSuccess }: LoginFormProps) => {
         },
       ]}
     >
-      <Label
-        variant="primary"
-        size="large"
-        weight="bold"
-        align="center"
-        style={{ marginBottom: spacing.sm }}
-      >
-        Sign In with Phone Number
-      </Label>
-
-      <View style={{ marginBottom: spacing.lg }}>
-        <Label
-          variant="primary"
-          weight="semibold"
-          style={{ marginBottom: spacing.sm }}
-        >
-          Country
-        </Label>
-        <TouchableOpacity
-          style={[
-            styles.countrySelector,
-            {
-              borderColor: colors.border,
-              backgroundColor: colors.backgroundSecondary,
-              borderRadius: borderRadius.md,
-              padding: spacing.md,
-            },
-          ]}
-          onPress={() => setShowCountryPicker(true)}
-        >
-          <Label size="large" style={{ marginRight: spacing.sm }}>
-            {selectedCountry.flag}
+      {currentStep === 'verification' ? (
+        <>
+          <Label
+            variant="primary"
+            size="large"
+            weight="bold"
+            align="center"
+            style={{ marginBottom: spacing.sm }}
+          >
+            {i18n.t('auth:signIn.verification.title')}
           </Label>
-          <Label variant="primary" style={styles.countrySelectorText}>
-            {selectedCountry.name} ({selectedCountry.dialCode})
-          </Label>
-        </TouchableOpacity>
-      </View>
 
-      <View style={{ marginBottom: spacing.lg }}>
-        <InputField
-          label="Phone Number"
-          value={phoneNumber}
-          onChangeText={text => {
-            setPhoneNumber(text)
-            setLocalError('')
-          }}
-          placeholder="Enter phone number"
-          keyboardType="phone-pad"
-          variant="outline"
-          error={displayError || undefined}
-          leftIcon={
+          <Label
+            variant="secondary"
+            align="center"
+            style={{ marginBottom: spacing.lg }}
+          >
+            {i18n.t('auth:signIn.verification.subtitle', {
+              phoneNumber: fullPhoneNumber,
+            })}
+          </Label>
+
+          <View style={{ marginBottom: spacing.lg }}>
+            <InputField
+              label={i18n.t('auth:signIn.phoneNumber')}
+              value={verificationCode}
+              onChangeText={handleVerificationCodeChange}
+              placeholder={i18n.t('auth:signIn.verification.placeholder')}
+              keyboardType="numeric"
+              maxLength={6}
+              variant="outline"
+              error={displayError || undefined}
+              containerStyle={{ marginBottom: spacing.md }}
+            />
+          </View>
+
+          <Button
+            title={
+              isLoading
+                ? i18n.t('auth:signIn.verification.verifying')
+                : i18n.t('auth:signIn.verification.verify')
+            }
+            onPress={handleVerifyCode}
+            loading={isLoading}
+            disabled={isLoading}
+            variant="primary"
+            size="medium"
+          />
+
+          <Button
+            title={i18n.t('auth:signIn.verification.backToPhone')}
+            onPress={handleBackToPhone}
+            variant="text"
+            size="medium"
+          />
+        </>
+      ) : (
+        <>
+          <Label
+            variant="primary"
+            size="large"
+            weight="bold"
+            align="center"
+            style={{ marginBottom: spacing.sm }}
+          >
+            {i18n.t('auth:signIn.title')}
+          </Label>
+
+          <View style={{ marginBottom: spacing.lg }}>
             <Label
-              variant="secondary"
-              style={{ paddingHorizontal: spacing.sm }}
+              variant="primary"
+              weight="semibold"
+              style={{ marginBottom: spacing.sm }}
             >
-              {selectedCountry.dialCode}
+              {i18n.t('auth:signIn.country')}
             </Label>
-          }
-          containerStyle={{ marginBottom: spacing.md }}
-        />
-      </View>
+            <TouchableOpacity
+              style={[
+                styles.countrySelector,
+                {
+                  borderColor: colors.border,
+                  backgroundColor: colors.backgroundSecondary,
+                  borderRadius: borderRadius.md,
+                  padding: spacing.md,
+                },
+              ]}
+              onPress={() => setShowCountryPicker(true)}
+            >
+              <Label size="large" style={{ marginRight: spacing.sm }}>
+                {selectedCountry.flag}
+              </Label>
+              <Label variant="primary" style={styles.countrySelectorText}>
+                {selectedCountry.name} ({selectedCountry.dialCode})
+              </Label>
+            </TouchableOpacity>
+          </View>
 
-      <Button
-        title={isLoading ? 'Sending...' : 'Send Verification Code'}
-        onPress={handleSendCode}
-        loading={isLoading}
-        disabled={isLoading}
-        variant="primary"
-        size="large"
-      />
+          <View style={{ marginBottom: spacing.lg }}>
+            <InputField
+              label={i18n.t('auth:signIn.phoneNumber')}
+              value={phoneNumber}
+              onChangeText={handlePhoneNumberChange}
+              placeholder={i18n.t('auth:signIn.phoneNumberPlaceholder')}
+              keyboardType="phone-pad"
+              variant="outline"
+              error={displayError || undefined}
+              leftIcon={
+                <Label
+                  variant="secondary"
+                  style={{ paddingHorizontal: spacing.sm }}
+                >
+                  {selectedCountry.dialCode}
+                </Label>
+              }
+              containerStyle={{ marginBottom: spacing.md }}
+            />
+          </View>
+
+          <Button
+            title={
+              isLoading
+                ? i18n.t('auth:signIn.sending')
+                : i18n.t('auth:signIn.sendCode')
+            }
+            onPress={handleSendCode}
+            loading={isLoading}
+            disabled={isLoading}
+            variant="primary"
+            size="medium"
+          />
+        </>
+      )}
 
       <Modal
         visible={showCountryPicker}
@@ -275,14 +312,14 @@ export const LoginForm = ({ onLoginSuccess }: LoginFormProps) => {
             ]}
           >
             <Label variant="primary" size="large" weight="bold">
-              Select Country
+              {i18n.t('auth:signIn.countryPicker.title')}
             </Label>
             <TouchableOpacity
               style={{ padding: spacing.sm }}
               onPress={() => setShowCountryPicker(false)}
             >
               <Label variant="primary" weight="semibold">
-                Close
+                {i18n.t('auth:signIn.countryPicker.close')}
               </Label>
             </TouchableOpacity>
           </View>

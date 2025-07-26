@@ -21,3 +21,5 @@ export const EMPTY_USER: User = {
 }
 
 export const DEFAULT_COUNTRY_CODE = COUNTRY_CODES[0]
+
+export const DEFAULT_LANGUAGE = 'en'
