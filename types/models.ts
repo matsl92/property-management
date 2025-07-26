@@ -45,6 +45,8 @@ type GenericMovement<Timestamp> =
 type GenericUser<Timestamp> = {
   email: string
   displayName: string
+  managedProperties: string[]
+  investedProperties: string[]
   createdAt: Timestamp
   updatedAt: Timestamp
 }
@@ -72,6 +74,7 @@ type GenericRent<Timestamp> = {
   description: string
   tenant: string
   platform: Platform
+  propertyId: string
   start: Timestamp
   end: Timestamp
   createdAt: Timestamp
@@ -95,19 +98,29 @@ type GenericFound<Timestamp> = {
   updatedAt: Timestamp
 }
 
-export type APIMovement = GenericMovement<string>
+type GenericProperty<Timestamp> = {
+  name: string
+  managers: string[]
+  investors: string[]
+  createdAt: Timestamp
+  updatedAt: Timestamp
+}
 
-export type APIExpense = GenericExpense<string>
+export type APIMovement = GenericMovement<number>
 
-export type APIRent = GenericRent<string>
+export type APIExpense = GenericExpense<number>
 
-export type APIInvestment = GenericInvestment<string>
+export type APIRent = GenericRent<number>
 
-export type APIFound = GenericFound<string>
+export type APIInvestment = GenericInvestment<number>
 
-export type APIUser = GenericUser<string>
+export type APIFound = GenericFound<number>
 
-export type APIAccount = GenericAccount<string>
+export type APIUser = GenericUser<number>
+
+export type APIAccount = GenericAccount<number>
+
+export type APIProperty = GenericProperty<number>
 
 export type APILabel = {
   name: string
@@ -136,3 +149,5 @@ export type Account = WithId<GenericAccount<Date>>
 export type Label = WithId<APILabel>
 
 export type Category = WithId<APICategory>
+
+export type Property = WithId<GenericProperty<Date>>

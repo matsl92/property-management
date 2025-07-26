@@ -47,7 +47,7 @@ export const UserProvider: FC<UserProviderProps> = ({ children }) => {
       const userDoc = await getDoc(userRef)
       if (userDoc.exists()) return
 
-      const now = new Date().toISOString()
+      const now = Date.now()
       const initUser: APIUser = {
         ...EMPTY_API_USER,
         createdAt: now,

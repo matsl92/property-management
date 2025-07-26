@@ -20,6 +20,8 @@ export const convertAPIUserToUser = (id: string, apiUser: APIUser): User => {
     displayName: apiUser.displayName,
     createdAt: new Date(apiUser.createdAt),
     updatedAt: new Date(apiUser.updatedAt),
+    managedProperties: apiUser.managedProperties,
+    investedProperties: apiUser.investedProperties,
   }
 }
 

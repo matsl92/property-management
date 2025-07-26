@@ -4,8 +4,10 @@ import { COUNTRY_CODES } from './countryCodes'
 export const EMPTY_API_USER: APIUser = {
   email: '',
   displayName: '',
-  createdAt: new Date().toISOString(),
-  updatedAt: new Date().toISOString(),
+  createdAt: Date.now(),
+  updatedAt: Date.now(),
+  managedProperties: [],
+  investedProperties: [],
 }
 
 export const EMPTY_USER: User = {
@@ -14,6 +16,8 @@ export const EMPTY_USER: User = {
   displayName: '',
   createdAt: new Date(),
   updatedAt: new Date(),
+  managedProperties: [],
+  investedProperties: [],
 }
 
 export const DEFAULT_COUNTRY_CODE = COUNTRY_CODES[0]
