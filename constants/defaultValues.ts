@@ -1,4 +1,4 @@
-import { APIUser, User } from '@/shared/types/models'
+import { APIUser, Currency, Platform, User } from '@/shared/types/models'
 import { COUNTRY_CODES } from './countryCodes'
 
 export const EMPTY_API_USER: APIUser = {
@@ -23,3 +23,7 @@ export const EMPTY_USER: User = {
 export const DEFAULT_COUNTRY_CODE = COUNTRY_CODES[0]
 
 export const DEFAULT_LANGUAGE = 'en'
+
+export const DEFAULT_PLATFORM: Platform = 'booking'
+
+export const DEFAULT_CURRENCY: Currency = 'USD'
