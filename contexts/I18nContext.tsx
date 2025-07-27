@@ -1,3 +1,5 @@
+import { DEFAULT_LANGUAGE } from '@/constants/defaultValues'
+import { LanguageCode } from '@/shared/types/base'
 import { formatDistanceToNow, Locale } from 'date-fns'
 import { enUS, es } from 'date-fns/locale'
 import * as Localization from 'expo-localization'
@@ -25,8 +27,6 @@ import esMedia from '@/assets/translations/es/media.json'
 import esPermission from '@/assets/translations/es/permission.json'
 import esProfile from '@/assets/translations/es/profile.json'
 import esShared from '@/assets/translations/es/shared.json'
-import { DEFAULT_LANGUAGE } from '@/constants/defaultValues'
-import { LanguageCode } from '@/shared/types/base'
 
 const resources = {
   en: {

@@ -1,1 +1,7 @@
-{}
+{
+  "loading": {
+    "general": "Loading...",
+    "userData": "Loading user data...",
+    "signingOut": "Signing Out..."
+  }
+}

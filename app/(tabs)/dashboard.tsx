@@ -1,6 +1,7 @@
 import { Button } from '@/components/atoms/Button'
 import { Label } from '@/components/atoms/Label'
 import { LoadingIndicator } from '@/components/atoms/LoadingIndicator'
+import { useI18n } from '@/contexts/I18nContext'
 import { useUser } from '@/contexts/UserContext'
 import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/hooks/useTheme'
@@ -10,6 +11,7 @@ import { ScrollView, StyleSheet, View } from 'react-native'
 export default function DashboardScreen() {
   const { signOut, isLoading } = useAuth()
   const { user, userLoading } = useUser()
+  const { i18n } = useI18n()
   const { colors, spacing, borderRadius } = useTheme()
 
   const handleSignOut = async () => {
@@ -114,7 +116,7 @@ export default function DashboardScreen() {
             Dashboard
           </Label>
           <Label variant="secondary" align="center">
-            Loading...
+            {i18n.t('shared:loading.general')}
           </Label>
         </View>
 
@@ -132,7 +134,7 @@ export default function DashboardScreen() {
         >
           <LoadingIndicator
             size="large"
-            text="Loading user data..."
+            text={i18n.t('shared:loading.userData')}
             style={{ padding: spacing.lg }}
           />
         </View>
@@ -186,7 +188,7 @@ export default function DashboardScreen() {
         ]}
       >
         <Button
-          title={isLoading ? 'Signing Out...' : 'Sign Out'}
+          title={isLoading ? i18n.t('shared:loading.signingOut') : 'Sign Out'}
           onPress={handleSignOut}
           loading={isLoading}
           disabled={isLoading}
@@ -216,12 +218,14 @@ const styles = StyleSheet.create({
   },
   dataRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   dataLabel: {
-    width: 120,
+    flex: 1,
   },
   dataValue: {
-    flex: 1,
+    flex: 2,
+    textAlign: 'right',
   },
 })
