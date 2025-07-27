@@ -30,7 +30,7 @@ This is a React Native property management app built with Expo Router for naviga
 - `contexts/` - React contexts for global state (UserContext, I18nContext)
 - `firebase/` - Firebase configuration and Firestore document helpers
 - `hooks/` - Custom React hooks (useAuth, useTheme)
-- `types/` - TypeScript type definitions for domain models
+- `shared/types/` - TypeScript type definitions for domain models and shared types
 - `utils/` - Utility functions including API to domain model converters
 - `constants/` - App constants, default values, and enums
 
@@ -81,7 +81,7 @@ Firestore collections are organized around the domain models with document refer
 
 ### Development Notes
 
-- Uses Expo SDK 53 with React Native 0.79.4
+- Uses Expo SDK 53 with React Native 0.79.5
 - Supports iOS, Android, and web platforms
 - Firebase project configured with iOS/Android platform-specific config files
 - Yarn as package manager (yarn.lock present)

@@ -1,4 +1,4 @@
-import { APIUser, User } from '@/types/models'
+import { APIUser, User } from '@/shared/types/models'
 import { COUNTRY_CODES } from './countryCodes'
 
 export const EMPTY_API_USER: APIUser = {

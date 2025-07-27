@@ -11,7 +11,7 @@ import {
   Investment,
   Rent,
   User,
-} from '@/types/models'
+} from '@/shared/types/models'
 
 export const convertAPIUserToUser = (id: string, apiUser: APIUser): User => {
   return {

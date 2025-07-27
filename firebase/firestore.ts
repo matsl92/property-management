@@ -1,5 +1,5 @@
 import { CollectionPath } from '@/constants/firestoreEnums'
-import { APIAccount, APIUser, User } from '@/types/models'
+import { APIAccount, APIUser, User } from '@/shared/types/models'
 import {
   collection,
   doc,

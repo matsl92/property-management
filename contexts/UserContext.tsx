@@ -1,7 +1,7 @@
 import { EMPTY_API_USER, EMPTY_USER } from '@/constants/defaultValues'
 import { auth } from '@/firebase/config'
 import { docs } from '@/firebase/firestore'
-import { APIUser, User } from '@/types/models'
+import { APIUser, User } from '@/shared/types/models'
 import { convertAPIUserToUser } from '@/utils/converters'
 import { onAuthStateChanged, signOut } from '@react-native-firebase/auth'
 import {
