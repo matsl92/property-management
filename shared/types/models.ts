@@ -1,3 +1,5 @@
+export type LanguageCode = 'en' | 'es'
+
 export type Platform = 'booking' | 'airbnb'
 
 export type Currency = 'USD' | 'COP'
@@ -100,8 +102,10 @@ type GenericFound<Timestamp> = {
 
 type GenericProperty<Timestamp> = {
   name: string
+  image?: string
   managers: string[]
   investors: string[]
+  createdBy: string
   createdAt: Timestamp
   updatedAt: Timestamp
 }

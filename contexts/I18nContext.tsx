@@ -1,5 +1,5 @@
 import { DEFAULT_LANGUAGE } from '@/constants/defaultValues'
-import { LanguageCode } from '@/shared/types/base'
+import { LanguageCode } from '@/shared/types/models'
 import { formatDistanceToNow, Locale } from 'date-fns'
 import { enUS, es } from 'date-fns/locale'
 import * as Localization from 'expo-localization'

@@ -126,10 +126,12 @@ export const convertAPIPropertyToProperty = (
   return {
     id,
     name: apiProperty.name || '',
+    image: apiProperty.image,
     managers: apiProperty.managers || [],
     investors: apiProperty.investors || [],
     createdAt: new Date(apiProperty.createdAt ?? Date.now()),
     updatedAt: new Date(apiProperty.updatedAt ?? Date.now()),
+    createdBy: apiProperty.createdBy || '',
   }
 }
 

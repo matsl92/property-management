@@ -1,5 +1,5 @@
 import { CollectionPath } from '@/constants/firestoreEnums'
-import { APIAccount, APIUser, User } from '@/shared/types/models'
+import { APIAccount, APIProperty, APIUser, User } from '@/shared/types/models'
 import {
   collection,
   doc,
@@ -16,6 +16,10 @@ export const collections = {
     db,
     CollectionPath.ACCOUNTS,
   ) as FirebaseFirestoreTypes.CollectionReference<APIAccount>,
+  properties: collection(
+    db,
+    CollectionPath.PROPERTIES,
+  ) as FirebaseFirestoreTypes.CollectionReference<APIProperty>,
 }
 
 export const docs = {
@@ -31,4 +35,10 @@ export const docs = {
       CollectionPath.ACCOUNTS,
       accountId,
     ) as FirebaseFirestoreTypes.DocumentReference<APIAccount>,
+  property: (propertyId: string) =>
+    doc(
+      db,
+      CollectionPath.PROPERTIES,
+      propertyId,
+    ) as FirebaseFirestoreTypes.DocumentReference<APIProperty>,
 }
