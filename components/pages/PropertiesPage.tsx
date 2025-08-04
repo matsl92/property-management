@@ -70,6 +70,8 @@ export const PropertiesPage = () => {
     />
   )
 
+  const renderItemSeparator = () => <View style={{ height: spacing.md }} />
+
   const renderSortButton = (option: SortOption, translationKey: string) => (
     <TouchableOpacity
       style={[
@@ -145,10 +147,11 @@ export const PropertiesPage = () => {
           styles.listContainer,
           {
             paddingHorizontal: spacing.lg,
-            paddingBottom: spacing.lg,
+            paddingBottom: bottomTabOverflow + spacing.xl + 60,
           },
         ]}
         showsVerticalScrollIndicator={false}
+        ItemSeparatorComponent={renderItemSeparator}
         ListEmptyComponent={
           <View
             style={[
@@ -175,13 +178,14 @@ export const PropertiesPage = () => {
           </View>
         }
       />
-
       <View
         style={[
-          styles.addButtonContainer,
+          styles.floatingButton,
           {
-            paddingHorizontal: spacing.lg,
-            paddingBottom: bottomTabOverflow + spacing.lg,
+            bottom: bottomTabOverflow + spacing.lg,
+            left: spacing.lg,
+            right: spacing.lg,
+            shadowColor: colors.text,
           },
         ]}
       >
@@ -192,7 +196,6 @@ export const PropertiesPage = () => {
           size="medium"
         />
       </View>
-
       <Modal
         visible={showForm}
         animationType="slide"
@@ -247,7 +250,6 @@ export const PropertiesPage = () => {
               </TouchableOpacity>
             </View>
           </View>
-
           <PropertyForm
             variant="create"
             onSubmitSuccess={handleFormSuccess}
@@ -285,8 +287,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  addButtonContainer: {
-    backgroundColor: 'transparent',
+  floatingButton: {
+    position: 'absolute',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
   },
   modalContainer: {
     flex: 1,
