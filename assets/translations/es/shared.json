@@ -3,5 +3,8 @@
     "general": "Cargando...",
     "userData": "Cargando datos del usuario...",
     "signingOut": "Cerrando sesión..."
+  },
+  "actions": {
+    "cancel": "Cancelar"
   }
 }

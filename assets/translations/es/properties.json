@@ -1,0 +1,57 @@
+{
+  "page": {
+    "title": "Propiedades",
+    "sort": {
+      "label": "Ordenar por",
+      "nextRent": "Próximo alquiler",
+      "propertyName": "Nombre de propiedad"
+    },
+    "empty": {
+      "title": "Aún no hay propiedades",
+      "subtitle": "Agrega tu primera propiedad para comenzar"
+    },
+    "actions": {
+      "addProperty": "Agregar Propiedad"
+    }
+  },
+  "card": {
+    "noImage": "Sin Imagen",
+    "managers": "Administradores",
+    "investors": "Inversionistas",
+    "created": "Creado"
+  },
+  "form": {
+    "create": {
+      "title": "Agregar Propiedad",
+      "submit": "Crear Propiedad"
+    },
+    "update": {
+      "submit": "Actualizar Propiedad"
+    },
+    "fields": {
+      "name": {
+        "label": "Nombre de la Propiedad",
+        "placeholder": "Ingrese el nombre de la propiedad",
+        "required": "El nombre de la propiedad es requerido"
+      },
+      "image": {
+        "label": "Imagen de la Propiedad",
+        "addPlaceholder": "Toque para agregar imagen",
+        "optional": "Opcional",
+        "comingSoon": "Próximamente",
+        "comingSoonMessage": "La funcionalidad de selección de imágenes estará disponible pronto."
+      },
+      "management": {
+        "label": "Gestión de la Propiedad",
+        "manager": {
+          "label": "Soy un administrador",
+          "description": "Serás agregado como administrador de esta propiedad"
+        },
+        "investor": {
+          "label": "Soy un inversionista",
+          "description": "Serás agregado como inversionista de esta propiedad"
+        }
+      }
+    }
+  }
+}

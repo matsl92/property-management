@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Users collection: read if authenticated, write only if auth.uid matches document uid
+    match /users/{userId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Properties collection: role-based access control
+    match /properties/{propertyId} {
+      allow create: if request.auth != null;
+      
+      allow read: if request.auth != null 
+                  && (request.auth.uid in resource.data.managers 
+                      || request.auth.uid in resource.data.investors);
+      
+      allow update: if request.auth != null 
+                    && request.auth.uid in resource.data.managers;
+    }
+    
+    // Accounts collection: allow all operations if authenticated
+    match /accounts/{document} {
+      allow read, write: if request.auth != null;
+    }
+    
+    // Deny all other requests by default (security best practice)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

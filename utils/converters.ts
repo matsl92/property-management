@@ -156,3 +156,104 @@ export const convertAPICategoryToCategory = (
     categoryNature: apiCategory.categoryNature || 'lost',
   }
 }
+
+export const convertUserToAPIUser = (user: User): APIUser => {
+  return {
+    email: user.email,
+    displayName: user.displayName,
+    createdAt: user.createdAt.getTime(),
+    updatedAt: user.updatedAt.getTime(),
+    managedProperties: user.managedProperties,
+    investedProperties: user.investedProperties,
+  }
+}
+
+export const convertFoundToAPIFound = (found: Found): APIFound => {
+  return {
+    initialAmount: found.initialAmount,
+    availableAmount: found.availableAmount,
+    investorId: found.investorId,
+    date: found.date.getTime(),
+    createdAt: found.createdAt.getTime(),
+    updatedAt: found.updatedAt.getTime(),
+  }
+}
+
+export const convertInvestmentToAPIInvestment = (investment: Investment): APIInvestment => {
+  return {
+    totalAmount: investment.totalAmount,
+    description: investment.description,
+    date: investment.date.getTime(),
+    createdAt: investment.createdAt.getTime(),
+    updatedAt: investment.updatedAt.getTime(),
+  }
+}
+
+export const convertAccountToAPIAccount = (account: Account): APIAccount => {
+  return {
+    name: account.name,
+    balance: account.balance,
+    currency: account.currency,
+    createdAt: account.createdAt.getTime(),
+    updatedAt: account.updatedAt.getTime(),
+  }
+}
+
+export const convertExpenseToAPIExpense = (expense: Expense): APIExpense => {
+  return {
+    movementId: expense.movementId,
+    description: expense.description,
+    labels: expense.labels,
+    category: expense.category,
+    date: expense.date.getTime(),
+    createdAt: expense.createdAt.getTime(),
+    updatedAt: expense.updatedAt.getTime(),
+  }
+}
+
+export const convertRentToAPIRent = (rent: Rent): APIRent => {
+  return {
+    movementId: rent.movementId,
+    description: rent.description,
+    tenant: rent.tenant,
+    platform: rent.platform,
+    propertyId: rent.propertyId,
+    start: rent.start.getTime(),
+    end: rent.end.getTime(),
+    createdAt: rent.createdAt.getTime(),
+    updatedAt: rent.updatedAt.getTime(),
+  }
+}
+
+export const convertMovementToAPIMovement = (movement: Movement): APIMovement => {
+  return {
+    ...movement,
+    date: movement.date.getTime(),
+  }
+}
+
+export const convertPropertyToAPIProperty = (property: Property): APIProperty => {
+  return {
+    name: property.name,
+    image: property.image,
+    managers: property.managers,
+    investors: property.investors,
+    createdAt: property.createdAt.getTime(),
+    updatedAt: property.updatedAt.getTime(),
+    createdBy: property.createdBy,
+  }
+}
+
+export const convertLabelToAPILabel = (label: Label): APILabel => {
+  return {
+    name: label.name,
+    color: label.color,
+  }
+}
+
+export const convertCategoryToAPICategory = (category: Category): APICategory => {
+  return {
+    name: category.name,
+    categoryNature: category.categoryNature,
+  }
+}

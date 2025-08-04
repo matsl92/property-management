@@ -1,22 +1,47 @@
+import { LoadingIndicator } from '@/components/atoms/LoadingIndicator'
 import { I18nProvider } from '@/contexts/I18nContext'
-import { UserProvider } from '@/contexts/UserContext'
+import { PropertyProvider } from '@/contexts/PropertyContext'
+import { UserProvider, useUser } from '@/contexts/UserContext'
 import { useAuth } from '@/hooks/useAuth'
 import { DarkTheme, LightTheme } from '@/theme'
 import { ThemeProvider } from '@react-navigation/native'
 import { useFonts } from 'expo-font'
 import { Redirect, Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
-import { useColorScheme } from 'react-native'
+import { useEffect, useRef } from 'react'
+import { useColorScheme, View } from 'react-native'
 import 'react-native-reanimated'
 
 function RootLayoutNav() {
   const { isAuthenticated } = useAuth()
+  const { userLoading, authInitializing } = useUser()
+  const isPendingRedirectionAfterLogginIn = useRef(true)
 
-  if (isAuthenticated) {
-    return <Redirect href="/(tabs)/dashboard" />
-  } else {
+  useEffect(() => {
+    if (!isAuthenticated) {
+      isPendingRedirectionAfterLogginIn.current = true
+    }
+  }, [isAuthenticated])
+
+  if (authInitializing || userLoading) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <LoadingIndicator size="large" />
+      </View>
+    )
+  }
+
+  if (!isAuthenticated) {
     return <Redirect href="/sign-in" />
   }
+
+  if (isAuthenticated && isPendingRedirectionAfterLogginIn.current) {
+    isPendingRedirectionAfterLogginIn.current = false
+    return <Redirect href="/(tabs)/dashboard" />
+  }
+
+  // After initial redirect, let navigation flow naturally
+  return null
 }
 
 export default function RootLayout() {
@@ -34,13 +59,15 @@ export default function RootLayout() {
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : LightTheme}>
       <I18nProvider>
         <UserProvider>
-          <RootLayoutNav />
-          <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="sign-in" />
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="+not-found" />
-          </Stack>
-          <StatusBar style="auto" />
+          <PropertyProvider>
+            <RootLayoutNav />
+            <Stack screenOptions={{ headerShown: false }}>
+              <Stack.Screen name="sign-in" />
+              <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="+not-found" />
+            </Stack>
+            <StatusBar style="auto" />
+          </PropertyProvider>
         </UserProvider>
       </I18nProvider>
     </ThemeProvider>

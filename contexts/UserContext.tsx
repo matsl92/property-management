@@ -2,7 +2,7 @@ import { EMPTY_API_USER, EMPTY_USER } from '@/constants/defaultValues'
 import { auth } from '@/firebase/config'
 import { docs } from '@/firebase/firestore'
 import { APIUser, User } from '@/shared/types/models'
-import { convertAPIUserToUser } from '@/utils/converters'
+import { convertAPIUserToUser, convertUserToAPIUser } from '@/utils/converters'
 import { onAuthStateChanged, signOut } from '@react-native-firebase/auth'
 import {
   getDoc,
@@ -24,9 +24,10 @@ import {
 interface UserContextType {
   user: User
   userLoading: boolean
+  authInitializing: boolean
   createUser: (userId: User['id']) => Promise<void>
   removeAccount: () => Promise<void>
-  setUser: (payload: Partial<APIUser>) => Promise<void>
+  setUser: (payload: Partial<User>) => Promise<void>
 }
 
 const UserContext = createContext<UserContextType | null>(null)
@@ -38,6 +39,7 @@ interface UserProviderProps {
 export const UserProvider: FC<UserProviderProps> = ({ children }) => {
   const [user, setUserState] = useState<User>(EMPTY_USER)
   const [userLoading, setUserLoading] = useState<boolean>(true)
+  const [authInitializing, setAuthInitializing] = useState<boolean>(true)
   const [userId, setUserId] = useState<string>(EMPTY_USER.id)
 
   const createUser = useCallback(async (userId: User['id']) => {
@@ -103,24 +105,26 @@ export const UserProvider: FC<UserProviderProps> = ({ children }) => {
         setUserId('')
         setUserState(EMPTY_USER)
       }
+      
+      if (authInitializing) setAuthInitializing(false)
     })
 
     return () => unsubscribe()
-  }, [createUser])
+  }, [createUser, authInitializing])
 
   const setUser = useCallback(
-    async (payload: Partial<APIUser>) => {
+    async (payload: Partial<User>) => {
       try {
         if (!user.id) throw new Error('No user available')
         const docRef = docs.user(user.id)
-
-        await updateDoc(docRef, payload)
+        const updatedUser = { ...user, ...payload }
+        await updateDoc(docRef, convertUserToAPIUser(updatedUser))
       } catch (e) {
         console.error('Error setting user data', e)
         throw new Error('Error setting user data', e as Error)
       }
     },
-    [user.id],
+    [user.id, user],
   )
 
   const removeAccount = useCallback(async () => {
@@ -138,11 +142,12 @@ export const UserProvider: FC<UserProviderProps> = ({ children }) => {
     () => ({
       user,
       userLoading,
+      authInitializing,
       createUser,
       removeAccount,
       setUser,
     }),
-    [user, userLoading, createUser, removeAccount, setUser],
+    [user, userLoading, authInitializing, createUser, removeAccount, setUser],
   )
 
   return (
