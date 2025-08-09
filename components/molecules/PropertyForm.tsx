@@ -2,13 +2,19 @@ import { Button } from '@/components/atoms/Button'
 import { InputField } from '@/components/atoms/InputField'
 import { Label } from '@/components/atoms/Label'
 import { Switch } from '@/components/atoms/Switch'
+import { DEFAULT_CURRENCY } from '@/constants/defaultValues'
 import { useI18n } from '@/contexts/I18nContext'
 import { useUser } from '@/contexts/UserContext'
+import { db } from '@/firebase/config'
 import { collections, docs } from '@/firebase/firestore'
 import { useTheme } from '@/hooks/useTheme'
-import { APIProperty, Property } from '@/shared/types/models'
+import { APIAccount, APIProperty, Property } from '@/shared/types/models'
 import { convertPropertyToAPIProperty } from '@/utils/converters'
-import { addDoc, updateDoc } from '@react-native-firebase/firestore'
+import {
+  doc,
+  runTransaction,
+  updateDoc,
+} from '@react-native-firebase/firestore'
 import { Image } from 'expo-image'
 import { useState } from 'react'
 import {
@@ -52,6 +58,8 @@ export const PropertyForm = ({
     image: formData.image || '',
     managers: formData.managers || [],
     investors: formData.investors || [],
+    operatingAccountId: formData.operatingAccountId || '',
+    investmentAccountId: formData.investmentAccountId || '',
   })
   const [errors, setErrors] = useState<Partial<ModifiableProperty>>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -142,23 +150,57 @@ export const PropertyForm = ({
   const handleCreateProperty = async (propertyData: Property) => {
     try {
       const now = Date.now()
-      const apiProperty: APIProperty = {
-        ...convertPropertyToAPIProperty(propertyData),
-        createdAt: now,
-        updatedAt: now,
-      }
 
-      const docRef = await addDoc(collections.properties, apiProperty)
+      const operatingAccountRef = doc(collections.accounts)
+      const investmentAccountRef = doc(collections.accounts)
+      const propertyRef = doc(collections.properties)
+
+      await runTransaction(db, async transaction => {
+        const operatingAccount: APIAccount = {
+          name: 'Operating',
+          balance: 0,
+          currency: DEFAULT_CURRENCY,
+          createdAt: now,
+          updatedAt: now,
+        }
+        const investmentAccount: APIAccount = {
+          name: 'Investment',
+          balance: 0,
+          currency: DEFAULT_CURRENCY,
+          createdAt: now,
+          updatedAt: now,
+        }
+
+        transaction.set(operatingAccountRef, operatingAccount)
+        transaction.set(investmentAccountRef, investmentAccount)
+
+        const apiProperty: APIProperty = {
+          ...convertPropertyToAPIProperty({
+            ...propertyData,
+            operatingAccountId: operatingAccountRef.id,
+            investmentAccountId: investmentAccountRef.id,
+          }),
+          createdAt: now,
+          updatedAt: now,
+        }
+
+        transaction.set(propertyRef, apiProperty)
+      })
 
       await updateUserPropertyLists(
-        docRef.id,
+        propertyRef.id,
         localFormData.managers,
         localFormData.investors,
       )
 
-      return { id: docRef.id, ...localFormData }
+      return {
+        id: propertyRef.id,
+        ...localFormData,
+        operatingAccountId: operatingAccountRef.id,
+        investmentAccountId: investmentAccountRef.id,
+      }
     } catch (error) {
-      throw error
+      throw error as Error
     }
   }
 

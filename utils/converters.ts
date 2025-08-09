@@ -129,6 +129,8 @@ export const convertAPIPropertyToProperty = (
     image: apiProperty.image,
     managers: apiProperty.managers || [],
     investors: apiProperty.investors || [],
+    operatingAccountId: apiProperty.operatingAccountId || '',
+    investmentAccountId: apiProperty.investmentAccountId || '',
     createdAt: new Date(apiProperty.createdAt ?? Date.now()),
     updatedAt: new Date(apiProperty.updatedAt ?? Date.now()),
     createdBy: apiProperty.createdBy || '',
@@ -179,7 +181,9 @@ export const convertFoundToAPIFound = (found: Found): APIFound => {
   }
 }
 
-export const convertInvestmentToAPIInvestment = (investment: Investment): APIInvestment => {
+export const convertInvestmentToAPIInvestment = (
+  investment: Investment,
+): APIInvestment => {
   return {
     totalAmount: investment.totalAmount,
     description: investment.description,
@@ -225,19 +229,25 @@ export const convertRentToAPIRent = (rent: Rent): APIRent => {
   }
 }
 
-export const convertMovementToAPIMovement = (movement: Movement): APIMovement => {
+export const convertMovementToAPIMovement = (
+  movement: Movement,
+): APIMovement => {
   return {
     ...movement,
     date: movement.date.getTime(),
   }
 }
 
-export const convertPropertyToAPIProperty = (property: Property): APIProperty => {
+export const convertPropertyToAPIProperty = (
+  property: Property,
+): APIProperty => {
   return {
     name: property.name,
     image: property.image,
     managers: property.managers,
     investors: property.investors,
+    operatingAccountId: property.operatingAccountId,
+    investmentAccountId: property.investmentAccountId,
     createdAt: property.createdAt.getTime(),
     updatedAt: property.updatedAt.getTime(),
     createdBy: property.createdBy,
@@ -251,7 +261,9 @@ export const convertLabelToAPILabel = (label: Label): APILabel => {
   }
 }
 
-export const convertCategoryToAPICategory = (category: Category): APICategory => {
+export const convertCategoryToAPICategory = (
+  category: Category,
+): APICategory => {
   return {
     name: category.name,
     categoryNature: category.categoryNature,

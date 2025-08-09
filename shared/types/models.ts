@@ -105,6 +105,8 @@ type GenericProperty<Timestamp> = {
   image?: string
   managers: string[]
   investors: string[]
+  operatingAccountId: string
+  investmentAccountId: string
   createdBy: string
   createdAt: Timestamp
   updatedAt: Timestamp
