@@ -1,5 +1,6 @@
 import { Button } from '@/components/atoms/Button'
 import { Label } from '@/components/atoms/Label'
+import { FormModal } from '@/components/molecules/FormModal'
 import { PropertyCard } from '@/components/molecules/PropertyCard'
 import { PropertyForm } from '@/components/molecules/PropertyForm'
 import { useBottomTabOverflow } from '@/components/ui/TabBarBackground'
@@ -7,14 +8,9 @@ import { useI18n } from '@/contexts/I18nContext'
 import { useProperty } from '@/contexts/PropertyContext'
 import { useTheme } from '@/hooks/useTheme'
 import { Property } from '@/shared/types/models'
+import { router } from 'expo-router'
 import { useState } from 'react'
-import {
-  FlatList,
-  Modal,
-  StyleSheet,
-  TouchableOpacity,
-  View,
-} from 'react-native'
+import { FlatList, StyleSheet, TouchableOpacity, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 type SortOption = 'propertyName' | 'nextRent'
@@ -46,7 +42,10 @@ export const PropertiesPage = () => {
   }
 
   const handlePropertyPress = (propertyId: string) => {
-    console.log('Property pressed:', propertyId)
+    router.push({
+      pathname: '/properties/[propertyId]',
+      params: { propertyId: propertyId },
+    })
   }
 
   const handleFormSuccess = (data: Partial<Property>) => {
@@ -196,68 +195,21 @@ export const PropertiesPage = () => {
           size="medium"
         />
       </View>
-      <Modal
+      <FormModal
         visible={showForm}
-        animationType="slide"
+        title={i18n.t('properties:form.create.title')}
+        onClose={handleFormCancel}
+        size="default"
         presentationStyle="pageSheet"
-        onRequestClose={handleFormCancel}
+        animationType="slide"
       >
-        <View
-          style={[
-            styles.modalContainer,
-            { backgroundColor: colors.background },
-          ]}
-        >
-          <View
-            style={[
-              styles.modalHeader,
-              {
-                paddingHorizontal: spacing.lg,
-                paddingTop: spacing.lg,
-                paddingBottom: spacing.md,
-                borderBottomColor: colors.border,
-                borderBottomWidth: 1,
-              },
-            ]}
-          >
-            <View style={styles.modalHeaderContent}>
-              <Label
-                variant="primary"
-                size="xlarge"
-                weight="bold"
-                style={{ fontSize: 28, lineHeight: 36 }}
-              >
-                {i18n.t('properties:form.create.title')}
-              </Label>
-              <TouchableOpacity
-                style={[
-                  styles.closeButton,
-                  {
-                    backgroundColor: colors.backgroundSecondary,
-                    borderRadius: borderRadius.round,
-                  },
-                ]}
-                onPress={handleFormCancel}
-              >
-                <Label
-                  variant="primary"
-                  size="medium"
-                  weight="bold"
-                  style={{ color: colors.text }}
-                >
-                  ×
-                </Label>
-              </TouchableOpacity>
-            </View>
-          </View>
-          <PropertyForm
-            variant="create"
-            onSubmitSuccess={handleFormSuccess}
-            onSubmitError={handleFormError}
-            onCancel={handleFormCancel}
-          />
-        </View>
-      </Modal>
+        <PropertyForm
+          variant="create"
+          onSubmitSuccess={handleFormSuccess}
+          onSubmitError={handleFormError}
+          onCancel={handleFormCancel}
+        />
+      </FormModal>
     </View>
   )
 }

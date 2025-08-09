@@ -26,6 +26,7 @@
       "submit": "Crear Propiedad"
     },
     "update": {
+      "title": "Editar Propiedad",
       "submit": "Actualizar Propiedad"
     },
     "fields": {
@@ -53,5 +54,25 @@
         }
       }
     }
+  },
+  "details": {
+    "tabs": {
+      "records": "Registros",
+      "statistics": "Estadísticas"
+    },
+    "empty": {
+      "records": {
+        "title": "Aún no hay registros",
+        "subtitle": "Toca el botón + para agregar tu primer registro"
+      },
+      "statistics": {
+        "title": "Aún no hay estadísticas",
+        "subtitle": "No hay estadísticas disponibles"
+      }
+    },
+    "header": {
+      "address": "Dirección de la Propiedad"
+    },
+    "notFound": "Propiedad no encontrada"
   }
 }
