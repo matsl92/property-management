@@ -1,6 +1,7 @@
 import { Label } from '@/components/atoms/Label'
 import { FormModal } from '@/components/molecules/FormModal'
 import { PropertyForm } from '@/components/molecules/PropertyForm'
+import { RentForm } from '@/components/molecules/RentForm'
 import { IconSymbol } from '@/components/ui/IconSymbol'
 import { useBottomTabOverflow } from '@/components/ui/TabBarBackground'
 import { useI18n } from '@/contexts/I18nContext'
@@ -22,6 +23,7 @@ export const PropertyDetailsPage = () => {
   const { propertyId } = useLocalSearchParams<{ propertyId: string }>()
   const [activeTab, setActiveTab] = useState<TabOption>('records')
   const [isEditModalVisible, setIsEditModalVisible] = useState(false)
+  const [isAddRentModalVisible, setIsAddRentModalVisible] = useState(false)
   const bottomTabOverflow = useBottomTabOverflow()
   const { user } = useUser()
 
@@ -47,25 +49,31 @@ export const PropertyDetailsPage = () => {
   }
 
   const handleAddRecord = () => {
-    console.log('Add record pressed')
-    // TODO: Implement add record functionality
+    setIsAddRentModalVisible(true)
   }
 
   const handleEditAction = () => {
     setIsEditModalVisible(true)
   }
 
-  const handleFormSuccess = (data: Partial<Property>) => {
-    console.log('Property updated successfully:', data)
+  const handleFormSuccess = (_data: Partial<Property>) => {
     setIsEditModalVisible(false)
   }
 
-  const handleFormError = (error: Error) => {
-    console.error('Failed to update property:', error)
-  }
+  const handleFormError = (_error: Error) => {}
 
   const handleFormCancel = () => {
     setIsEditModalVisible(false)
+  }
+
+  const handleRentSuccess = () => {
+    setIsAddRentModalVisible(false)
+  }
+
+  const handleRentError = (_e: Error) => {}
+
+  const handleRentCancel = () => {
+    setIsAddRentModalVisible(false)
   }
 
   const renderTabButton = (option: TabOption, title: string) => (
@@ -98,12 +106,10 @@ export const PropertyDetailsPage = () => {
     </TouchableOpacity>
   )
 
-  const renderEmptyList = () => (
+  const RecordsEmpty = () => (
     <View style={[styles.emptyContainer, { padding: spacing.xl }]}>
       <Label variant="secondary" size="medium" align="center">
-        {activeTab === 'records'
-          ? i18n.t('properties:details.empty.records.title')
-          : i18n.t('properties:details.empty.statistics.title')}
+        {i18n.t('properties:details.empty.records.title')}
       </Label>
       <Label
         variant="tertiary"
@@ -111,12 +117,105 @@ export const PropertyDetailsPage = () => {
         align="center"
         style={{ marginTop: spacing.sm }}
       >
-        {activeTab === 'records'
-          ? i18n.t('properties:details.empty.records.subtitle')
-          : i18n.t('properties:details.empty.statistics.subtitle')}
+        {i18n.t('properties:details.empty.records.subtitle')}
       </Label>
     </View>
   )
+
+  const StatisticsEmpty = () => (
+    <View style={[styles.emptyContainer, { padding: spacing.xl }]}>
+      <Label variant="secondary" size="medium" align="center">
+        {i18n.t('properties:details.empty.statistics.title')}
+      </Label>
+      <Label
+        variant="tertiary"
+        size="small"
+        align="center"
+        style={{ marginTop: spacing.sm }}
+      >
+        {i18n.t('properties:details.empty.statistics.subtitle')}
+      </Label>
+    </View>
+  )
+
+  const renderRecordsTab = () => (
+    <>
+      <FlatList
+        data={[]}
+        renderItem={() => null}
+        keyExtractor={(item, index) => index.toString()}
+        contentContainerStyle={[
+          styles.listContainer,
+          {
+            paddingHorizontal: spacing.lg,
+            paddingBottom: bottomTabOverflow + spacing.xl + 60,
+            flexGrow: 1,
+          },
+        ]}
+        showsVerticalScrollIndicator={false}
+        ListEmptyComponent={<RecordsEmpty />}
+      />
+
+      <TouchableOpacity
+        style={[
+          styles.fab,
+          {
+            backgroundColor: colors.primary,
+            bottom: bottomTabOverflow + spacing.lg,
+            right: spacing.lg,
+            borderRadius: 28,
+            shadowColor: colors.text,
+          },
+        ]}
+        onPress={handleAddRecord}
+        activeOpacity={0.8}
+      >
+        <Label
+          variant="primary"
+          size="xlarge"
+          weight="bold"
+          style={{ color: colors.background, fontSize: 24 }}
+        >
+          +
+        </Label>
+      </TouchableOpacity>
+
+      <FormModal
+        visible={isAddRentModalVisible}
+        title={'Add Rent'}
+        onClose={handleRentCancel}
+        size="default"
+        presentationStyle="pageSheet"
+        animationType="slide"
+      >
+        <RentForm
+          propertyId={property.id}
+          onSubmitSuccess={handleRentSuccess}
+          onSubmitError={handleRentError}
+          onCancel={handleRentCancel}
+        />
+      </FormModal>
+    </>
+  )
+
+  const renderStatisticsTab = () => (
+    <View
+      style={[
+        styles.listContainer,
+        {
+          paddingHorizontal: spacing.lg,
+          paddingBottom: spacing.xl,
+          flexGrow: 1,
+          justifyContent: 'center',
+        },
+      ]}
+    >
+      <StatisticsEmpty />
+    </View>
+  )
+
+  const content =
+    activeTab === 'records' ? renderRecordsTab() : renderStatisticsTab()
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -203,44 +302,7 @@ export const PropertyDetailsPage = () => {
           )}
         </View>
       </View>
-      <FlatList
-        data={[]} // Empty for now
-        renderItem={() => null}
-        keyExtractor={(item, index) => index.toString()}
-        contentContainerStyle={[
-          styles.listContainer,
-          {
-            paddingHorizontal: spacing.lg,
-            paddingBottom: bottomTabOverflow + spacing.xl + 60,
-            flexGrow: 1,
-          },
-        ]}
-        showsVerticalScrollIndicator={false}
-        ListEmptyComponent={renderEmptyList()}
-      />
-      <TouchableOpacity
-        style={[
-          styles.fab,
-          {
-            backgroundColor: colors.primary,
-            bottom: bottomTabOverflow + spacing.lg,
-            right: spacing.lg,
-            borderRadius: 28,
-            shadowColor: colors.text,
-          },
-        ]}
-        onPress={handleAddRecord}
-        activeOpacity={0.8}
-      >
-        <Label
-          variant="primary"
-          size="xlarge"
-          weight="bold"
-          style={{ color: colors.background, fontSize: 24 }}
-        >
-          +
-        </Label>
-      </TouchableOpacity>
+      {content}
       <FormModal
         visible={isEditModalVisible}
         title={i18n.t('properties:form.update.title')}

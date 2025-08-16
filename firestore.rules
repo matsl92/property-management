@@ -10,18 +10,32 @@ service cloud.firestore {
     // Properties collection: role-based access control
     match /properties/{propertyId} {
       allow create: if request.auth != null;
-      
       allow read: if request.auth != null 
                   && (request.auth.uid in resource.data.managers 
                       || request.auth.uid in resource.data.investors);
-      
       allow update: if request.auth != null 
                     && request.auth.uid in resource.data.managers;
-    }
-    
-    // Accounts collection: allow all operations if authenticated
-    match /accounts/{document} {
-      allow read, write: if request.auth != null;
+      
+      // Subcollections under a property: inherit permissions from the parent property
+      match /{subcollection}/{docId} {
+        function isAuthenticated() {
+          return request.auth != null;
+        }
+        function parentProp() {
+          return get(/databases/$(database)/documents/properties/$(propertyId));
+        }
+        function isManager() {
+          return isAuthenticated() && (request.auth.uid in parentProp().data.managers);
+        }
+        function canRead() {
+          return isAuthenticated() && ((request.auth.uid in parentProp().data.managers) || (request.auth.uid in parentProp().data.investors));
+        }
+        
+        // Only managers can create/update/delete nested documents
+        allow create, update, delete: if isManager();
+        // Managers or investors can read nested documents
+        allow read: if canRead();
+      }
     }
     
     // Deny all other requests by default (security best practice)

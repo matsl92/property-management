@@ -6,13 +6,14 @@ import { DEFAULT_CURRENCY } from '@/constants/defaultValues'
 import { useI18n } from '@/contexts/I18nContext'
 import { useUser } from '@/contexts/UserContext'
 import { db } from '@/firebase/config'
-import { collections, docs } from '@/firebase/firestore'
+import { collections, docs, subcollections } from '@/firebase/firestore'
 import { useTheme } from '@/hooks/useTheme'
 import { APIAccount, APIProperty, Property } from '@/shared/types/models'
 import { convertPropertyToAPIProperty } from '@/utils/converters'
 import {
   doc,
   runTransaction,
+  setDoc,
   updateDoc,
 } from '@react-native-firebase/firestore'
 import { Image } from 'expo-image'
@@ -56,7 +57,7 @@ export const PropertyForm = ({
   const [localFormData, setLocalFormData] = useState<ModifiableProperty>({
     name: formData.name || '',
     image: formData.image || '',
-    managers: formData.managers || [],
+    managers: variant === 'create' ? [user.id] : formData.managers || [],
     investors: formData.investors || [],
     operatingAccountId: formData.operatingAccountId || '',
     investmentAccountId: formData.investmentAccountId || '',
@@ -151,9 +152,22 @@ export const PropertyForm = ({
     try {
       const now = Date.now()
 
-      const operatingAccountRef = doc(collections.accounts)
-      const investmentAccountRef = doc(collections.accounts)
+      // First, create the property document with user as manager to avoid permission errors
       const propertyRef = doc(collections.properties)
+      const apiProperty: APIProperty = {
+        ...convertPropertyToAPIProperty({
+          ...propertyData,
+          operatingAccountId: '', // Will be set after account creation
+          investmentAccountId: '', // Will be set after account creation
+        }),
+        createdAt: now,
+        updatedAt: now,
+      }
+
+      await setDoc(propertyRef, apiProperty)
+
+      const operatingAccountRef = doc(subcollections.accounts(propertyRef.id))
+      const investmentAccountRef = doc(subcollections.accounts(propertyRef.id))
 
       await runTransaction(db, async transaction => {
         const operatingAccount: APIAccount = {
@@ -173,18 +187,12 @@ export const PropertyForm = ({
 
         transaction.set(operatingAccountRef, operatingAccount)
         transaction.set(investmentAccountRef, investmentAccount)
+      })
 
-        const apiProperty: APIProperty = {
-          ...convertPropertyToAPIProperty({
-            ...propertyData,
-            operatingAccountId: operatingAccountRef.id,
-            investmentAccountId: investmentAccountRef.id,
-          }),
-          createdAt: now,
-          updatedAt: now,
-        }
-
-        transaction.set(propertyRef, apiProperty)
+      await updateDoc(propertyRef, {
+        operatingAccountId: operatingAccountRef.id,
+        investmentAccountId: investmentAccountRef.id,
+        updatedAt: now,
       })
 
       await updateUserPropertyLists(
@@ -355,17 +363,7 @@ export const PropertyForm = ({
             {i18n.t('properties:form.fields.management.manager.description')}
           </Label>
         </View>
-        <Switch
-          value={localFormData.managers?.includes(user.id) || false}
-          onValueChange={value => {
-            setLocalFormData(prev => ({
-              ...prev,
-              managers: value
-                ? [...(prev.managers || []), user.id]
-                : (prev.managers || []).filter(id => id !== user.id),
-            }))
-          }}
-        />
+        <Switch value={true} disabled={true} onValueChange={() => {}} />
       </View>
 
       <View style={[styles.switchRow, { paddingVertical: spacing.sm }]}>
@@ -427,7 +425,6 @@ export const PropertyForm = ({
         </View>
 
         {renderImageSection()}
-
         {renderUserSelectionSection()}
       </ScrollView>
 
