@@ -1,5 +1,8 @@
 import { Button } from '@/components/atoms/Button'
 import { InputField } from '@/components/atoms/InputField'
+import { Label } from '@/components/atoms/Label'
+import { IconSymbol } from '@/components/ui/IconSymbol'
+import { PLATFORM_OPTIONS } from '@/constants/defaultValues'
 import { useI18n } from '@/contexts/I18nContext'
 import { useProperty } from '@/contexts/PropertyContext'
 import { db } from '@/firebase/config'
@@ -7,9 +10,16 @@ import { subcollections } from '@/firebase/firestore'
 import { useTheme } from '@/hooks/useTheme'
 import { APIMovement, APIRent, Rent } from '@/shared/types/models'
 import { convertRentToAPIRent } from '@/utils/converters'
+import DateTimePicker from '@react-native-community/datetimepicker'
 import { doc, runTransaction } from '@react-native-firebase/firestore'
 import { useMemo, useState } from 'react'
-import { ScrollView, StyleSheet, View } from 'react-native'
+import {
+  Modal,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+} from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 interface RentFormProps {
@@ -45,6 +55,15 @@ export const RentForm = ({
   const [endDate, setEndDate] = useState<Date | null>(null)
   const [movementDate, setMovementDate] = useState<Date | null>(new Date())
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [showPlatformDropdown, setShowPlatformDropdown] = useState(false)
+
+  const handleAmountChange = (text: string) => {
+    const numericText = text.replace(/[^0-9.]/g, '')
+    const decimalCount = (numericText.match(/\./g) || []).length
+    if (decimalCount <= 1) {
+      setAmount(numericText)
+    }
+  }
 
   const isValid = () => {
     return (
@@ -56,6 +75,11 @@ export const RentForm = ({
       !!endDate &&
       !Number.isNaN(Number(amount))
     )
+  }
+
+  const formatDate = (date: Date | null) => {
+    if (!date) return ''
+    return date.toLocaleString()
   }
 
   const handleSubmit = async () => {
@@ -128,8 +152,8 @@ export const RentForm = ({
       >
         <View style={{ marginBottom: spacing.lg }}>
           <InputField
-            label={i18n.t('properties:form.fields.name.label')}
-            placeholder={i18n.t('properties:form.fields.name.placeholder')}
+            label="Description"
+            placeholder="Rent description"
             value={description}
             onChangeText={setDescription}
             variant="outline"
@@ -147,61 +171,109 @@ export const RentForm = ({
           />
         </View>
         <View style={{ marginBottom: spacing.md }}>
-          <InputField
-            label="Platform"
-            placeholder="booking | airbnb"
-            value={platform}
-            onChangeText={text => setPlatform((text as any) || 'booking')}
-            variant="outline"
-            size="large"
-          />
+          <Label
+            variant="secondary"
+            size="medium"
+            weight="medium"
+            style={{ marginBottom: spacing.sm }}
+          >
+            Platform
+          </Label>
+          <TouchableOpacity
+            style={[
+              styles.dropdownContainer,
+              {
+                backgroundColor: colors.backgroundSecondary,
+                borderColor: colors.border,
+                borderRadius: 8,
+                padding: spacing.md,
+              },
+            ]}
+            onPress={() => setShowPlatformDropdown(true)}
+          >
+            <Label variant="primary" size="medium">
+              {PLATFORM_OPTIONS.find(option => option.value === platform)
+                ?.label || 'Select platform'}
+            </Label>
+            <IconSymbol name="chevron.down" size={16} color={colors.text} />
+          </TouchableOpacity>
         </View>
         <View style={{ marginBottom: spacing.md }}>
           <InputField
             label="Amount"
             placeholder="0"
             value={amount}
-            onChangeText={setAmount}
+            onChangeText={handleAmountChange}
             variant="outline"
             size="large"
             keyboardType="numeric"
           />
         </View>
         <View style={{ marginBottom: spacing.md }}>
-          <InputField
-            label="Start (timestamp ms)"
-            placeholder="e.g. 1719964800000"
-            value={startDate ? String(startDate.getTime()) : ''}
-            onChangeText={text =>
-              setStartDate(text ? new Date(Number(text)) : null)
-            }
-            variant="outline"
-            size="large"
-          />
+          <Label
+            variant="secondary"
+            size="medium"
+            weight="medium"
+            style={{ marginBottom: spacing.sm }}
+          >
+            Start Date
+          </Label>
+          <View style={styles.datePickerContainer}>
+            <DateTimePicker
+              value={startDate || new Date()}
+              mode="datetime"
+              display="default"
+              onChange={(_event, selectedDate) => {
+                if (selectedDate) {
+                  setStartDate(selectedDate)
+                }
+              }}
+            />
+          </View>
         </View>
         <View style={{ marginBottom: spacing.md }}>
-          <InputField
-            label="End (timestamp ms)"
-            placeholder="e.g. 1722556800000"
-            value={endDate ? String(endDate.getTime()) : ''}
-            onChangeText={text =>
-              setEndDate(text ? new Date(Number(text)) : null)
-            }
-            variant="outline"
-            size="large"
-          />
+          <Label
+            variant="secondary"
+            size="medium"
+            weight="medium"
+            style={{ marginBottom: spacing.sm }}
+          >
+            End Date
+          </Label>
+          <View style={styles.datePickerContainer}>
+            <DateTimePicker
+              value={endDate || new Date()}
+              mode="datetime"
+              display="default"
+              onChange={(_event, selectedDate) => {
+                if (selectedDate) {
+                  setEndDate(selectedDate)
+                }
+              }}
+            />
+          </View>
         </View>
         <View style={{ marginBottom: spacing.md }}>
-          <InputField
-            label="Movement date (timestamp ms)"
-            placeholder="e.g. 1719964800000"
-            value={movementDate ? String(movementDate.getTime()) : ''}
-            onChangeText={text =>
-              setMovementDate(text ? new Date(Number(text)) : null)
-            }
-            variant="outline"
-            size="large"
-          />
+          <Label
+            variant="secondary"
+            size="medium"
+            weight="medium"
+            style={{ marginBottom: spacing.sm }}
+          >
+            Movement Date
+          </Label>
+          <View style={styles.datePickerContainer}>
+            <DateTimePicker
+              value={movementDate || new Date()}
+              mode="datetime"
+              display="default"
+              onChange={(_event, selectedDate) => {
+                if (selectedDate) {
+                  setMovementDate(selectedDate)
+                }
+              }}
+            />
+          </View>
         </View>
       </ScrollView>
       <View
@@ -233,6 +305,72 @@ export const RentForm = ({
           </View>
         )}
       </View>
+      <Modal
+        visible={showPlatformDropdown}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setShowPlatformDropdown(false)}
+      >
+        <TouchableOpacity
+          style={styles.modalOverlay}
+          activeOpacity={1}
+          onPress={() => setShowPlatformDropdown(false)}
+        >
+          <View
+            style={[
+              styles.modalContent,
+              {
+                backgroundColor: colors.background,
+                borderRadius: 12,
+                padding: spacing.lg,
+              },
+            ]}
+          >
+            <Label
+              variant="primary"
+              size="large"
+              weight="bold"
+              style={{ marginBottom: spacing.lg, textAlign: 'center' }}
+            >
+              Select Platform
+            </Label>
+            {PLATFORM_OPTIONS.map(option => (
+              <TouchableOpacity
+                key={option.value}
+                style={[
+                  styles.optionItem,
+                  {
+                    backgroundColor:
+                      platform === option.value
+                        ? colors.primary
+                        : colors.backgroundSecondary,
+                    borderRadius: 8,
+                    padding: spacing.md,
+                    marginBottom: spacing.sm,
+                  },
+                ]}
+                onPress={() => {
+                  setPlatform(option.value as 'booking' | 'airbnb')
+                  setShowPlatformDropdown(false)
+                }}
+              >
+                <Label
+                  variant="primary"
+                  size="medium"
+                  style={{
+                    color:
+                      platform === option.value
+                        ? colors.background
+                        : colors.text,
+                  }}
+                >
+                  {option.label}
+                </Label>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </TouchableOpacity>
+      </Modal>
     </View>
   )
 }
@@ -240,4 +378,25 @@ export const RentForm = ({
 const styles = StyleSheet.create({
   container: { flex: 1 },
   scrollContent: { flex: 1 },
+  dateButton: {
+    borderWidth: 1,
+  },
+  datePickerContainer: {},
+  dropdownContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    borderWidth: 1,
+  },
+  modalOverlay: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+  },
+  modalContent: {
+    width: '80%',
+    maxWidth: 350,
+  },
+  optionItem: {},
 })

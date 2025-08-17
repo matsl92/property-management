@@ -1,6 +1,16 @@
 import { APIUser, Currency, Platform, User } from '@/shared/types/models'
 import { COUNTRY_CODES } from './countryCodes'
 
+export interface PlatformOption {
+  value: Platform
+  label: string
+}
+
+export const PLATFORM_OPTIONS: PlatformOption[] = [
+  { value: 'booking', label: 'Booking.com' },
+  { value: 'airbnb', label: 'Airbnb' },
+]
+
 export const EMPTY_API_USER: APIUser = {
   email: '',
   displayName: '',
