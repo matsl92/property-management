@@ -1,7 +1,7 @@
 import { Label } from '@/components/atoms/Label'
 import { FormModal } from '@/components/molecules/FormModal'
-import { PropertyForm } from '@/components/molecules/PropertyForm'
-import { RentForm } from '@/components/molecules/RentForm'
+import { PropertyForm } from '@/components/organisms/PropertyForm'
+import { RentForm } from '@/components/organisms/RentForm'
 import { IconSymbol } from '@/components/ui/IconSymbol'
 import { useBottomTabOverflow } from '@/components/ui/TabBarBackground'
 import { useI18n } from '@/contexts/I18nContext'
@@ -182,7 +182,7 @@ export const PropertyDetailsPage = () => {
 
       <FormModal
         visible={isAddRentModalVisible}
-        title={'Add Rent'}
+        title={i18n.t('rents:form.title')}
         onClose={handleRentCancel}
         size="default"
         presentationStyle="pageSheet"

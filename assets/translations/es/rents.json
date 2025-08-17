@@ -1,0 +1,41 @@
+{
+  "form": {
+    "title": "Agregar Renta",
+    "submit": "Crear Renta",
+    "cancel": "Cancelar",
+    "fields": {
+      "description": {
+        "label": "Descripción",
+        "placeholder": "Descripción de la renta"
+      },
+      "tenant": {
+        "label": "Inquilino",
+        "placeholder": "Nombre del inquilino"
+      },
+      "platform": {
+        "label": "Plataforma",
+        "placeholder": "Seleccionar plataforma",
+        "options": {
+          "booking": "Booking.com",
+          "airbnb": "Airbnb"
+        }
+      },
+      "amount": {
+        "label": "Monto",
+        "placeholder": "0"
+      },
+      "startDate": {
+        "label": "Fecha de Inicio"
+      },
+      "endDate": {
+        "label": "Fecha de Fin"
+      },
+      "movementDate": {
+        "label": "Fecha de Movimiento"
+      }
+    },
+    "modal": {
+      "title": "Seleccionar Plataforma"
+    }
+  }
+}

@@ -2,7 +2,7 @@ import { Button } from '@/components/atoms/Button'
 import { InputField } from '@/components/atoms/InputField'
 import { Label } from '@/components/atoms/Label'
 import { IconSymbol } from '@/components/ui/IconSymbol'
-import { PLATFORM_OPTIONS } from '@/constants/defaultValues'
+import { getPlatformOptions } from '@/constants/defaultValues'
 import { useI18n } from '@/contexts/I18nContext'
 import { useProperty } from '@/contexts/PropertyContext'
 import { db } from '@/firebase/config'
@@ -14,10 +14,12 @@ import DateTimePicker from '@react-native-community/datetimepicker'
 import { doc, runTransaction } from '@react-native-firebase/firestore'
 import { useMemo, useState } from 'react'
 import {
+  Keyboard,
   Modal,
   ScrollView,
   StyleSheet,
   TouchableOpacity,
+  TouchableWithoutFeedback,
   View,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -47,6 +49,8 @@ export const RentForm = ({
     [getPropertyById, propertyId],
   )
 
+  const platformOptions = useMemo(() => getPlatformOptions(i18n.t), [i18n.t])
+
   const [description, setDescription] = useState('')
   const [tenant, setTenant] = useState('')
   const [platform, setPlatform] = useState<'booking' | 'airbnb'>('booking')
@@ -75,11 +79,6 @@ export const RentForm = ({
       !!endDate &&
       !Number.isNaN(Number(amount))
     )
-  }
-
-  const formatDate = (date: Date | null) => {
-    if (!date) return ''
-    return date.toLocaleString()
   }
 
   const handleSubmit = async () => {
@@ -150,131 +149,137 @@ export const RentForm = ({
         }}
         showsVerticalScrollIndicator={false}
       >
-        <View style={{ marginBottom: spacing.lg }}>
-          <InputField
-            label="Description"
-            placeholder="Rent description"
-            value={description}
-            onChangeText={setDescription}
-            variant="outline"
-            size="large"
-          />
-        </View>
-        <View style={{ marginBottom: spacing.md }}>
-          <InputField
-            label="Tenant"
-            placeholder="Tenant name"
-            value={tenant}
-            onChangeText={setTenant}
-            variant="outline"
-            size="large"
-          />
-        </View>
-        <View style={{ marginBottom: spacing.md }}>
-          <Label
-            variant="secondary"
-            size="medium"
-            weight="medium"
-            style={{ marginBottom: spacing.sm }}
-          >
-            Platform
-          </Label>
-          <TouchableOpacity
-            style={[
-              styles.dropdownContainer,
-              {
-                backgroundColor: colors.backgroundSecondary,
-                borderColor: colors.border,
-                borderRadius: 8,
-                padding: spacing.md,
-              },
-            ]}
-            onPress={() => setShowPlatformDropdown(true)}
-          >
-            <Label variant="primary" size="medium">
-              {PLATFORM_OPTIONS.find(option => option.value === platform)
-                ?.label || 'Select platform'}
-            </Label>
-            <IconSymbol name="chevron.down" size={16} color={colors.text} />
-          </TouchableOpacity>
-        </View>
-        <View style={{ marginBottom: spacing.md }}>
-          <InputField
-            label="Amount"
-            placeholder="0"
-            value={amount}
-            onChangeText={handleAmountChange}
-            variant="outline"
-            size="large"
-            keyboardType="numeric"
-          />
-        </View>
-        <View style={{ marginBottom: spacing.md }}>
-          <Label
-            variant="secondary"
-            size="medium"
-            weight="medium"
-            style={{ marginBottom: spacing.sm }}
-          >
-            Start Date
-          </Label>
-          <View style={styles.datePickerContainer}>
-            <DateTimePicker
-              value={startDate || new Date()}
-              mode="datetime"
-              display="default"
-              onChange={(_event, selectedDate) => {
-                if (selectedDate) {
-                  setStartDate(selectedDate)
-                }
-              }}
-            />
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+          <View>
+            <View style={{ marginBottom: spacing.lg }}>
+              <InputField
+                label={i18n.t('rents:form.fields.description.label')}
+                placeholder={i18n.t(
+                  'rents:form.fields.description.placeholder',
+                )}
+                value={description}
+                onChangeText={setDescription}
+                variant="outline"
+                size="large"
+              />
+            </View>
+            <View style={{ marginBottom: spacing.md }}>
+              <InputField
+                label={i18n.t('rents:form.fields.tenant.label')}
+                placeholder={i18n.t('rents:form.fields.tenant.placeholder')}
+                value={tenant}
+                onChangeText={setTenant}
+                variant="outline"
+                size="large"
+              />
+            </View>
+            <View style={{ marginBottom: spacing.md }}>
+              <Label
+                variant="secondary"
+                size="medium"
+                weight="medium"
+                style={{ marginBottom: spacing.sm }}
+              >
+                {i18n.t('rents:form.fields.platform.label')}
+              </Label>
+              <TouchableOpacity
+                style={[
+                  styles.dropdownContainer,
+                  {
+                    backgroundColor: colors.backgroundSecondary,
+                    borderColor: colors.border,
+                    borderRadius: 8,
+                    padding: spacing.md,
+                  },
+                ]}
+                onPress={() => setShowPlatformDropdown(true)}
+              >
+                <Label variant="primary" size="medium">
+                  {platformOptions.find(option => option.value === platform)
+                    ?.label || i18n.t('rents:form.fields.platform.placeholder')}
+                </Label>
+                <IconSymbol name="chevron.down" size={16} color={colors.text} />
+              </TouchableOpacity>
+            </View>
+            <View style={{ marginBottom: spacing.md }}>
+              <InputField
+                label={i18n.t('rents:form.fields.amount.label')}
+                placeholder={i18n.t('rents:form.fields.amount.placeholder')}
+                value={amount}
+                onChangeText={handleAmountChange}
+                variant="outline"
+                size="large"
+                keyboardType="numeric"
+              />
+            </View>
+            <View style={{ marginBottom: spacing.md }}>
+              <Label
+                variant="secondary"
+                size="medium"
+                weight="medium"
+                style={{ marginBottom: spacing.sm }}
+              >
+                {i18n.t('rents:form.fields.startDate.label')}
+              </Label>
+              <View style={styles.datePickerContainer}>
+                <DateTimePicker
+                  value={startDate || new Date()}
+                  mode="datetime"
+                  display="default"
+                  onChange={(_event, selectedDate) => {
+                    if (selectedDate) {
+                      setStartDate(selectedDate)
+                    }
+                  }}
+                />
+              </View>
+            </View>
+            <View style={{ marginBottom: spacing.md }}>
+              <Label
+                variant="secondary"
+                size="medium"
+                weight="medium"
+                style={{ marginBottom: spacing.sm }}
+              >
+                {i18n.t('rents:form.fields.endDate.label')}
+              </Label>
+              <View style={styles.datePickerContainer}>
+                <DateTimePicker
+                  value={endDate || new Date()}
+                  mode="datetime"
+                  display="default"
+                  onChange={(_event, selectedDate) => {
+                    if (selectedDate) {
+                      setEndDate(selectedDate)
+                    }
+                  }}
+                />
+              </View>
+            </View>
+            <View style={{ marginBottom: spacing.md }}>
+              <Label
+                variant="secondary"
+                size="medium"
+                weight="medium"
+                style={{ marginBottom: spacing.sm }}
+              >
+                {i18n.t('rents:form.fields.movementDate.label')}
+              </Label>
+              <View style={styles.datePickerContainer}>
+                <DateTimePicker
+                  value={movementDate || new Date()}
+                  mode="datetime"
+                  display="default"
+                  onChange={(_event, selectedDate) => {
+                    if (selectedDate) {
+                      setMovementDate(selectedDate)
+                    }
+                  }}
+                />
+              </View>
+            </View>
           </View>
-        </View>
-        <View style={{ marginBottom: spacing.md }}>
-          <Label
-            variant="secondary"
-            size="medium"
-            weight="medium"
-            style={{ marginBottom: spacing.sm }}
-          >
-            End Date
-          </Label>
-          <View style={styles.datePickerContainer}>
-            <DateTimePicker
-              value={endDate || new Date()}
-              mode="datetime"
-              display="default"
-              onChange={(_event, selectedDate) => {
-                if (selectedDate) {
-                  setEndDate(selectedDate)
-                }
-              }}
-            />
-          </View>
-        </View>
-        <View style={{ marginBottom: spacing.md }}>
-          <Label
-            variant="secondary"
-            size="medium"
-            weight="medium"
-            style={{ marginBottom: spacing.sm }}
-          >
-            Movement Date
-          </Label>
-          <View style={styles.datePickerContainer}>
-            <DateTimePicker
-              value={movementDate || new Date()}
-              mode="datetime"
-              display="default"
-              onChange={(_event, selectedDate) => {
-                if (selectedDate) {
-                  setMovementDate(selectedDate)
-                }
-              }}
-            />
-          </View>
-        </View>
+        </TouchableWithoutFeedback>
       </ScrollView>
       <View
         style={{
@@ -286,7 +291,7 @@ export const RentForm = ({
         }}
       >
         <Button
-          title="Create Rent"
+          title={i18n.t('rents:form.submit')}
           onPress={handleSubmit}
           variant="primary"
           size="medium"
@@ -296,7 +301,7 @@ export const RentForm = ({
         {onCancel && (
           <View style={{ marginTop: spacing.md }}>
             <Button
-              title="Cancel"
+              title={i18n.t('rents:form.cancel')}
               onPress={onCancel}
               variant="outline"
               size="medium"
@@ -332,9 +337,9 @@ export const RentForm = ({
               weight="bold"
               style={{ marginBottom: spacing.lg, textAlign: 'center' }}
             >
-              Select Platform
+              {i18n.t('rents:form.modal.title')}
             </Label>
-            {PLATFORM_OPTIONS.map(option => (
+            {platformOptions.map(option => (
               <TouchableOpacity
                 key={option.value}
                 style={[

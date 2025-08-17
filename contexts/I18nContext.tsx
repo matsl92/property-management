@@ -3,12 +3,14 @@ import enMedia from '@/assets/translations/en/media.json'
 import enPermission from '@/assets/translations/en/permission.json'
 import enProfile from '@/assets/translations/en/profile.json'
 import enProperties from '@/assets/translations/en/properties.json'
+import enRents from '@/assets/translations/en/rents.json'
 import enShared from '@/assets/translations/en/shared.json'
 import esAuth from '@/assets/translations/es/auth.json'
 import esMedia from '@/assets/translations/es/media.json'
 import esPermission from '@/assets/translations/es/permission.json'
 import esProfile from '@/assets/translations/es/profile.json'
 import esProperties from '@/assets/translations/es/properties.json'
+import esRents from '@/assets/translations/es/rents.json'
 import esShared from '@/assets/translations/es/shared.json'
 import { DEFAULT_LANGUAGE } from '@/constants/defaultValues'
 import { LanguageCode } from '@/shared/types/models'
@@ -36,6 +38,7 @@ const resources = {
     permission: enPermission,
     media: enMedia,
     properties: enProperties,
+    rents: enRents,
   },
   es: {
     shared: esShared,
@@ -44,6 +47,7 @@ const resources = {
     permission: esPermission,
     media: esMedia,
     properties: esProperties,
+    rents: esRents,
   },
 }
 

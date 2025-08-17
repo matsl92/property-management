@@ -6,9 +6,11 @@ export interface PlatformOption {
   label: string
 }
 
-export const PLATFORM_OPTIONS: PlatformOption[] = [
-  { value: 'booking', label: 'Booking.com' },
-  { value: 'airbnb', label: 'Airbnb' },
+export const getPlatformOptions = (
+  t: (key: string) => string,
+): PlatformOption[] => [
+  { value: 'booking', label: t('rents:form.fields.platform.options.booking') },
+  { value: 'airbnb', label: t('rents:form.fields.platform.options.airbnb') },
 ]
 
 export const EMPTY_API_USER: APIUser = {

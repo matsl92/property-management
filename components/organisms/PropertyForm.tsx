@@ -20,9 +20,11 @@ import { Image } from 'expo-image'
 import { useState } from 'react'
 import {
   Alert,
+  Keyboard,
   ScrollView,
   StyleSheet,
   TouchableOpacity,
+  TouchableWithoutFeedback,
   View,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -407,25 +409,29 @@ export const PropertyForm = ({
         }}
         showsVerticalScrollIndicator={false}
       >
-        <View style={{ marginBottom: spacing.lg }}>
-          <InputField
-            label={i18n.t('properties:form.fields.name.label')}
-            placeholder={i18n.t('properties:form.fields.name.placeholder')}
-            value={localFormData.name || ''}
-            onChangeText={text => {
-              setLocalFormData(prev => ({ ...prev, name: text }))
-              if (errors.name) {
-                setErrors(prev => ({ ...prev, name: undefined }))
-              }
-            }}
-            error={errors.name}
-            variant="outline"
-            size="large"
-          />
-        </View>
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+          <View>
+            <View style={{ marginBottom: spacing.lg }}>
+              <InputField
+                label={i18n.t('properties:form.fields.name.label')}
+                placeholder={i18n.t('properties:form.fields.name.placeholder')}
+                value={localFormData.name || ''}
+                onChangeText={text => {
+                  setLocalFormData(prev => ({ ...prev, name: text }))
+                  if (errors.name) {
+                    setErrors(prev => ({ ...prev, name: undefined }))
+                  }
+                }}
+                error={errors.name}
+                variant="outline"
+                size="large"
+              />
+            </View>
 
-        {renderImageSection()}
-        {renderUserSelectionSection()}
+            {renderImageSection()}
+            {renderUserSelectionSection()}
+          </View>
+        </TouchableWithoutFeedback>
       </ScrollView>
 
       <View

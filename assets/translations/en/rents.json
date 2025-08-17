@@ -1,0 +1,41 @@
+{
+  "form": {
+    "title": "Add Rent",
+    "submit": "Create Rent",
+    "cancel": "Cancel",
+    "fields": {
+      "description": {
+        "label": "Description",
+        "placeholder": "Rent description"
+      },
+      "tenant": {
+        "label": "Tenant",
+        "placeholder": "Tenant name"
+      },
+      "platform": {
+        "label": "Platform",
+        "placeholder": "Select platform",
+        "options": {
+          "booking": "Booking.com",
+          "airbnb": "Airbnb"
+        }
+      },
+      "amount": {
+        "label": "Amount",
+        "placeholder": "0"
+      },
+      "startDate": {
+        "label": "Start Date"
+      },
+      "endDate": {
+        "label": "End Date"
+      },
+      "movementDate": {
+        "label": "Movement Date"
+      }
+    },
+    "modal": {
+      "title": "Select Platform"
+    }
+  }
+}
