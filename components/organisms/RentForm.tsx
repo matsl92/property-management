@@ -9,6 +9,7 @@ import { db } from '@/firebase/config'
 import { subcollections } from '@/firebase/firestore'
 import { useTheme } from '@/hooks/useTheme'
 import { APIMovement, APIRent } from '@/shared/types/api'
+import { MovementTypes } from '@/shared/types/base'
 import { Rent } from '@/shared/types/local'
 import { convertRentToAPIRent } from '@/shared/utils/converters'
 import DateTimePicker from '@react-native-community/datetimepicker'
@@ -93,7 +94,7 @@ export const RentForm = ({
 
       await runTransaction(db, async transaction => {
         const apiMovement: APIMovement = {
-          type: 'rent',
+          type: MovementTypes.RENT,
           rentId: rentRef.id,
           amount: Number(amount),
           from: null,

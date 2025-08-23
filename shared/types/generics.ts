@@ -1,7 +1,7 @@
-import { Currency, Platform } from './base'
+import { Currency, MovementTypes, Platform } from './base'
 
 export type GenericExpenseMovement<Timestamp> = {
-  type: 'expense'
+  type: MovementTypes.EXPENSE
   expenseId: string
   amount: number
   from: string // accountId
@@ -10,7 +10,7 @@ export type GenericExpenseMovement<Timestamp> = {
 }
 
 export type GenericRentMovement<Timestamp> = {
-  type: 'rent'
+  type: MovementTypes.RENT
   rentId: string
   amount: number
   from: null
@@ -19,7 +19,7 @@ export type GenericRentMovement<Timestamp> = {
 }
 
 export type GenericFoundToInvestmentMovement<Timestamp> = {
-  type: 'foundToInvestment'
+  type: MovementTypes.FOUND_TO_INVESTMENT
   investmentId: string
   amount: number
   from: string // foundId
@@ -28,7 +28,7 @@ export type GenericFoundToInvestmentMovement<Timestamp> = {
 }
 
 export type GenericAccountToAccountMovement<Timestamp> = {
-  type: 'accountToAccount'
+  type: MovementTypes.ACCOUNT_TO_ACCOUNT
   transferId: string
   amount: number
   from: string // accountId
