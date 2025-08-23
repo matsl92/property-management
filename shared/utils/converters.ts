@@ -1,6 +1,5 @@
 import { DEFAULT_CURRENCY, DEFAULT_PLATFORM } from '@/constants/defaultValues'
 import {
-  Account,
   APIAccount,
   APICategory,
   APIExpense,
@@ -11,6 +10,9 @@ import {
   APIProperty,
   APIRent,
   APIUser,
+} from '@/shared/types/api'
+import {
+  Account,
   Category,
   Expense,
   Found,
@@ -20,7 +22,7 @@ import {
   Property,
   Rent,
   User,
-} from '@/shared/types/models'
+} from '@/shared/types/local'
 
 export const convertAPIUserToUser = (id: string, apiUser: APIUser): User => {
   return {

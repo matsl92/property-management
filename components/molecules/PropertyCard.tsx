@@ -1,7 +1,7 @@
 import { Label } from '@/components/atoms/Label'
 import { useI18n } from '@/contexts/I18nContext'
 import { useTheme } from '@/hooks/useTheme'
-import { Property } from '@/shared/types/models'
+import { Property } from '@/shared/types/local'
 import { Image } from 'expo-image'
 import { StyleSheet, TouchableOpacity, View } from 'react-native'
 

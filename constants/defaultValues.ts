@@ -1,4 +1,6 @@
-import { APIUser, Currency, Platform, User } from '@/shared/types/models'
+import { APIUser } from '@/shared/types/api'
+import { Currency, Platform } from '@/shared/types/base'
+import { User } from '@/shared/types/local'
 import { COUNTRY_CODES } from './countryCodes'
 
 export interface PlatformOption {

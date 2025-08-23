@@ -6,8 +6,7 @@ import {
   APIProperty,
   APIRent,
   APIUser,
-  User,
-} from '@/shared/types/models'
+} from '@/shared/types/api'
 import {
   collection,
   doc,
@@ -19,7 +18,7 @@ export const collections = {
   users: collection(
     db,
     CollectionPath.USERS,
-  ) as FirebaseFirestoreTypes.CollectionReference<User>,
+  ) as FirebaseFirestoreTypes.CollectionReference<APIUser>,
   properties: collection(
     db,
     CollectionPath.PROPERTIES,

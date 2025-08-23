@@ -1,6 +1,6 @@
 import { docs } from '@/firebase/firestore'
-import { Property } from '@/shared/types/models'
-import { convertAPIPropertyToProperty } from '@/utils/converters'
+import { Property } from '@/shared/types/local'
+import { convertAPIPropertyToProperty } from '@/shared/utils/converters'
 import { onSnapshot } from '@react-native-firebase/firestore'
 import {
   createContext,

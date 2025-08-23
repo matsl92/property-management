@@ -8,8 +8,9 @@ import { useUser } from '@/contexts/UserContext'
 import { db } from '@/firebase/config'
 import { collections, docs, subcollections } from '@/firebase/firestore'
 import { useTheme } from '@/hooks/useTheme'
-import { APIAccount, APIProperty, Property } from '@/shared/types/models'
-import { convertPropertyToAPIProperty } from '@/utils/converters'
+import { APIAccount, APIProperty } from '@/shared/types/api'
+import { Property } from '@/shared/types/local'
+import { convertPropertyToAPIProperty } from '@/shared/utils/converters'
 import {
   doc,
   runTransaction,

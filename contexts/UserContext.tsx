@@ -1,8 +1,12 @@
 import { EMPTY_API_USER, EMPTY_USER } from '@/constants/defaultValues'
 import { auth } from '@/firebase/config'
 import { docs } from '@/firebase/firestore'
-import { APIUser, User } from '@/shared/types/models'
-import { convertAPIUserToUser, convertUserToAPIUser } from '@/utils/converters'
+import { APIUser } from '@/shared/types/api'
+import { User } from '@/shared/types/local'
+import {
+  convertAPIUserToUser,
+  convertUserToAPIUser,
+} from '@/shared/utils/converters'
 import { onAuthStateChanged, signOut } from '@react-native-firebase/auth'
 import {
   getDoc,
@@ -105,7 +109,7 @@ export const UserProvider: FC<UserProviderProps> = ({ children }) => {
         setUserId('')
         setUserState(EMPTY_USER)
       }
-      
+
       if (authInitializing) setAuthInitializing(false)
     })
 
@@ -117,14 +121,18 @@ export const UserProvider: FC<UserProviderProps> = ({ children }) => {
       try {
         if (!user.id) throw new Error('No user available')
         const docRef = docs.user(user.id)
-        const updatedUser = { ...user, ...payload }
+        const userDoc = await getDoc(docRef)
+        const userData = userDoc.data()
+        if (!userDoc.exists() || !userData) throw new Error('User not found')
+        const convertedUser = convertAPIUserToUser(user.id, userData)
+        const updatedUser = { ...convertedUser, ...payload }
         await updateDoc(docRef, convertUserToAPIUser(updatedUser))
       } catch (e) {
         console.error('Error setting user data', e)
         throw new Error('Error setting user data', e as Error)
       }
     },
-    [user.id, user],
+    [user.id],
   )
 
   const removeAccount = useCallback(async () => {
