@@ -12,7 +12,7 @@ export type RentWithMovement = Omit<Rent, 'id'> & Omit<RentMovement, 'id'>
 export type ExpenseWithMovement = Omit<Expense, 'id'> &
   Omit<ExpenseMovement, 'id'>
 
-type AccountWithInnerData = Account & {
+export type AccountWithInnerData = Account & {
   movements: (RentWithMovement | ExpenseWithMovement)[]
 }
 
