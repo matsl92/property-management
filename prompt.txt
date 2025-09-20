@@ -1,0 +1,1 @@
+Define a Property context that sets a listener for all the properties whose id is in the user object. The context should expose managedProperties and investedProperties

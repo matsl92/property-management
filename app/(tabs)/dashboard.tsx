@@ -5,8 +5,8 @@ import { useI18n } from '@/contexts/I18nContext'
 import { useUser } from '@/contexts/UserContext'
 import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/hooks/useTheme'
-import { Image } from 'expo-image'
 import { ScrollView, StyleSheet, View } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 
 export default function DashboardScreen() {
   const { signOut, isLoading } = useAuth()
@@ -89,113 +89,67 @@ export default function DashboardScreen() {
 
   if (userLoading) {
     return (
-      <ScrollView
+      <SafeAreaView
         style={[styles.container, { backgroundColor: colors.background }]}
       >
-        <View
-          style={[
-            styles.header,
-            {
-              backgroundColor: colors.backgroundSecondary,
-              paddingVertical: spacing.xxl,
-              paddingHorizontal: spacing.lg,
-            },
-          ]}
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={styles.contentContainer}
         >
-          <Image
-            source={require('@/assets/images/partial-react-logo.png')}
-            style={[styles.logo, { marginBottom: spacing.md }]}
-          />
-          <Label
-            variant="primary"
-            size="xlarge"
-            weight="bold"
-            align="center"
-            style={{ marginBottom: spacing.sm }}
+          <View
+            style={[
+              styles.loadingContainer,
+              {
+                backgroundColor: colors.card,
+                padding: spacing.lg,
+                marginTop: spacing.xl,
+                marginHorizontal: spacing.md,
+                borderRadius: borderRadius.lg,
+              },
+            ]}
           >
-            Dashboard
-          </Label>
-          <Label variant="secondary" align="center">
-            {i18n.t('shared:loading.general')}
-          </Label>
-        </View>
-
-        <View
-          style={[
-            styles.loadingContainer,
-            {
-              backgroundColor: colors.card,
-              padding: spacing.lg,
-              marginTop: spacing.xxl + spacing.sm,
-              marginHorizontal: spacing.md,
-              borderRadius: borderRadius.lg,
-            },
-          ]}
-        >
-          <LoadingIndicator
-            size="large"
-            text={i18n.t('shared:loading.userData')}
-            style={{ padding: spacing.lg }}
-          />
-        </View>
-      </ScrollView>
+            <LoadingIndicator
+              size="large"
+              text={i18n.t('shared:loading.userData')}
+              style={{ padding: spacing.lg }}
+            />
+          </View>
+        </ScrollView>
+      </SafeAreaView>
     )
   }
 
   return (
-    <ScrollView
+    <SafeAreaView
       style={[styles.container, { backgroundColor: colors.background }]}
     >
-      <View
-        style={[
-          styles.header,
-          {
-            backgroundColor: colors.backgroundSecondary,
-            paddingVertical: spacing.xxl,
-            paddingHorizontal: spacing.lg,
-          },
-        ]}
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.contentContainer}
       >
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={[styles.logo, { marginBottom: spacing.md }]}
-        />
-        <Label
-          variant="primary"
-          size="xlarge"
-          weight="bold"
-          align="center"
-          style={{ marginBottom: spacing.sm }}
+        {renderUserData()}
+
+        <View
+          style={[
+            {
+              backgroundColor: colors.card,
+              padding: spacing.lg,
+              marginHorizontal: spacing.md,
+              marginBottom: spacing.lg,
+              borderRadius: borderRadius.lg,
+            },
+          ]}
         >
-          Dashboard
-        </Label>
-        <Label variant="secondary" align="center" style={styles.subtitle}>
-          Welcome back! Manage your accounts, expenses, and investments
-        </Label>
-      </View>
-
-      {renderUserData()}
-
-      <View
-        style={[
-          {
-            backgroundColor: colors.card,
-            padding: spacing.lg,
-            marginHorizontal: spacing.md,
-            marginBottom: spacing.lg,
-            borderRadius: borderRadius.lg,
-          },
-        ]}
-      >
-        <Button
-          title={isLoading ? i18n.t('shared:loading.signingOut') : 'Sign Out'}
-          onPress={handleSignOut}
-          loading={isLoading}
-          disabled={isLoading}
-          variant="primary"
-        />
-      </View>
-    </ScrollView>
+          <Button
+            title={isLoading ? i18n.t('shared:loading.signingOut') : 'Sign Out'}
+            onPress={handleSignOut}
+            loading={isLoading}
+            disabled={isLoading}
+            variant="primary"
+          />
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   )
 }
 
@@ -203,15 +157,12 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  header: {
-    alignItems: 'center',
+  scrollView: {
+    flex: 1,
   },
-  logo: {
-    height: 80,
-    width: 120,
-  },
-  subtitle: {
-    opacity: 0.8,
+  contentContainer: {
+    flexGrow: 1,
+    paddingTop: 16,
   },
   loadingContainer: {
     alignItems: 'center',

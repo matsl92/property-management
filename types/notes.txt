@@ -1,0 +1,260 @@
+Found - Investment - Charge
+  
+  Mateo's first founding {
+    initialAmount: 3M,
+    availableAmount: 0
+    investorId: mateoslb
+    charges: [
+      charge-1,
+      charge-2
+    ]
+  }
+
+  Charge 1 {
+    amount: 2M
+    foundId: mateos-first-founding
+    investmentId: first-investment
+  }
+
+  Charge 2 {
+    amount: 1M
+    foundId: mateos-first-founding
+    investmentId: second-investment
+  }
+
+  First Investment {
+    totalAmount: 2M
+    charges: [
+      charge-1
+    ]
+  }
+
+  Second Investment {
+    totalAmount: 1M
+    charges: [
+      charge-2
+    ]
+  }
+
+  ----------
+
+
+  Miguel's First Founding {
+    initialAmount: 2M
+    availableAmount: 0
+    investorId: miguelsb
+    charges: [
+      charge-3
+    ]
+  }
+
+  Manuela's First Founding {
+    initialAmount: 1M
+    availableAmount: 0
+    investorId: manuelasb
+    charges: [
+      charge-4
+    ]
+  }
+
+  Third Investment {
+    totalAmount: 3M
+    charges: [
+      charge-3
+      charge-4
+    ]
+  }
+
+  Charge-3 {
+    amount: 2M
+    foundId: miguels-first-founding
+    investmentId: third-investment
+  }
+
+  Charge-4 {
+    amount: 1M
+    foundId: manuela's-first-found
+    investmentId: third-investment
+  }
+
+
+Account - Transfer
+
+  Operating system account {
+    name: 'Operating'
+    balance: 1M
+    currency: 'COP'
+    transfers: [
+      first-transfer
+    ]
+  }
+
+  Investment account {
+    name: 'Investment'
+    balance: 0
+    currency: 'COP'
+    transfers: [
+      first-transfer
+    ]
+  }
+
+  First transfer {
+    amount: 1M
+    fromAccountId: investment-account
+    toAccountId: operating-system-account
+  }
+
+
+Expense - Account - Category
+
+  First category {
+    name: 'Cleaning'
+    categoryNature: 'lost'
+  }
+
+  First label {
+    name: "Cleaning fee"
+    color: "#DFA"
+  }
+
+  First expense {
+    amount: 200K
+    accountId: 'operating-system-account'
+    description: 'Sonia's payment'
+    labels: [
+      'first-label'
+    ]
+    category: 'first-category'
+  }
+
+  Operating system account {
+    name: 'Operating'
+    balance: -200K
+    currency: 'COP'
+    
+  }
+
+
+Let's rewrite some examples here to make sure everything works and to decide how to store Movements for accounts (should be a subcollection)
+We don't want to have a movements array in the account as this should be able to grow limitless
+
+We don't need a movements array in any document. We can just query movements by from and to fields
+
+
+Create expense 
+
+  operatingAccount: Account = {
+    name: 'operatingAccount'
+    balance: -50000
+    currency: 'COP'
+  }
+
+    Steps to get related data:
+
+    - Fetch movements where to or from fields are equal to the account id.
+    - Fetch extra info depending on the variant. It might come from Expenses, Rents, Transfers, Founds, Investments
+
+  firstExpense: Expense = {
+    movementId: 'firstMovement'
+    description: 'Cleaning products'
+    labels: []
+  }
+
+    Steps to get related data:
+
+    - Fetch movement for quantity details and account id
+
+  firstMovement: Movement = {
+    type: 'expense'
+    expenseId: 'firstExpense'
+    amount: 50000
+    from: operatingAccount
+    to: null
+  }
+
+    Steps to get related data: This is a linking document. We might not need to fetch related data from here.
+
+    - Fetch expense
+    - Fetch account
+
+
+Create rent
+
+  firstRent: Rent = {
+    movementId: string
+    description: 'Rent for 30 days'
+  }
+
+    Steps to get related data:
+
+    - Fetch movement for amount and account id
+
+  secondMovement: Movement = {
+    type: 'rent'
+    rentId: 'firstRent'
+    amount: 3000000
+    from: null
+    to: 'operatingAccount'
+  }
+
+Create found
+
+  firstFound: Found = {
+    initialAmount: 5 000 000
+    availableAmount: 0
+    investorId: 'miguel'
+  }
+
+Create investment
+
+  secondFound: Found = {
+    initialAmount: 5 000 000
+    availableAmount: 0
+    investorId: 'mateo'
+  }
+
+    Steps to get related data:
+
+    - fetch movements where from field equal to found id
+    - fetch investor to get the data
+
+  firstInvestment: Investment = {
+    totalAmount: 10 000 000
+    description: 'First investment for loan repayment'
+  }
+
+    Steps to get related data:
+
+    - fetch movements where "to" field equals investment id for amount details and and found ids.
+    
+
+  thirdMovement: Movement = {
+    type: 'foundToInvestment'
+    investmentId: 'firstInvestment'
+    amount: 5 000 000
+    from: 'firstFound'
+    to: 'firstInvestment'
+  }
+
+  fourthMovement: Movement = {
+    type: 'foundToInvestment'
+    investmentId: 'firstInvestment'
+    amount: 5 000 000
+    from: 'secondFound'
+    to: 'firstInvestment'
+  }
+
+
+
+Create transfer
+
+  fifthMovement: Movement = {
+    type: 'accountToAccount'
+    // transferId: string
+    amount: 2 000 000
+    from: 'operatingAccount'
+    to: 'investmentAccount'
+  }
+
+
+
