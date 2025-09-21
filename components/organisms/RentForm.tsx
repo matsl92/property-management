@@ -6,12 +6,15 @@ import { getPlatformOptions } from '@/constants/defaultValues'
 import { useI18n } from '@/contexts/I18nContext'
 import { useProperty } from '@/contexts/PropertyContext'
 import { db } from '@/firebase/config'
-import { subcollections } from '@/firebase/firestore'
+import { subcollections, subdocs } from '@/firebase/firestore'
 import { useTheme } from '@/hooks/useTheme'
-import { APIMovement, APIRent } from '@/shared/types/api'
+import { APIAccount, APIMovement, APIRent } from '@/shared/types/api'
 import { MovementTypes } from '@/shared/types/base'
 import { Rent } from '@/shared/types/local'
-import { convertRentToAPIRent } from '@/shared/utils/converters'
+import {
+  convertAPIAccountToAccount,
+  convertRentToAPIRent,
+} from '@/shared/utils/converters'
 import DateTimePicker from '@react-native-community/datetimepicker'
 import { doc, runTransaction } from '@react-native-firebase/firestore'
 import { useMemo, useState } from 'react'
@@ -91,12 +94,45 @@ export const RentForm = ({
       const now = Date.now()
       const movementRef = doc(subcollections.movements(propertyId))
       const rentRef = doc(subcollections.rents(propertyId))
+      const operatingAccountRef = subdocs.account(
+        propertyId,
+        property!.operatingAccountId,
+      )
 
       await runTransaction(db, async transaction => {
+        const operatingAccountDoc = await transaction.get(operatingAccountRef)
+
+        if (!operatingAccountDoc.exists()) {
+          throw new Error(
+            `Operating account ${
+              property!.operatingAccountId
+            } not found for property ${propertyId}`,
+          )
+        }
+
+        const apiAccountData = operatingAccountDoc.data()
+        if (!apiAccountData) {
+          throw new Error(
+            `Operating account ${
+              property!.operatingAccountId
+            } has no data for property ${propertyId}`,
+          )
+        }
+
+        const currentAccount = convertAPIAccountToAccount(
+          property!.operatingAccountId,
+          apiAccountData,
+        )
+        const rentAmount = Number(amount)
+
+        if (typeof currentAccount.balance !== 'number') {
+          throw new Error('Invalid account balance data')
+        }
+
         const apiMovement: APIMovement = {
           type: MovementTypes.RENT,
           rentId: rentRef.id,
-          amount: Number(amount),
+          amount: rentAmount,
           from: null,
           to: property!.operatingAccountId,
           date: movementDate!.getTime(),
@@ -117,8 +153,16 @@ export const RentForm = ({
           }),
         }
 
+        const newBalance = currentAccount.balance + rentAmount
+        const updatedAccountData: APIAccount = {
+          ...apiAccountData,
+          balance: newBalance,
+          updatedAt: now,
+        }
+
         transaction.set(movementRef, apiMovement)
         transaction.set(rentRef, apiRent)
+        transaction.update(operatingAccountRef, updatedAccountData)
       })
 
       onSubmitSuccess({
