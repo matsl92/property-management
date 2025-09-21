@@ -17,10 +17,12 @@ import {
 } from '@/shared/utils/converters'
 import DateTimePicker from '@react-native-community/datetimepicker'
 import { doc, runTransaction } from '@react-native-firebase/firestore'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   Keyboard,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   ScrollView,
   StyleSheet,
   TouchableOpacity,
@@ -65,6 +67,27 @@ export const RentForm = ({
   const [movementDate, setMovementDate] = useState<Date | null>(new Date())
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [showPlatformDropdown, setShowPlatformDropdown] = useState(false)
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false)
+
+  useEffect(() => {
+    const keyboardDidShowListener = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
+      () => {
+        setIsKeyboardVisible(true)
+      },
+    )
+    const keyboardDidHideListener = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
+      () => {
+        setIsKeyboardVisible(false)
+      },
+    )
+
+    return () => {
+      keyboardDidShowListener?.remove()
+      keyboardDidHideListener?.remove()
+    }
+  }, [])
 
   const handleAmountChange = (text: string) => {
     const numericText = text.replace(/[^0-9.]/g, '')
@@ -186,7 +209,11 @@ export const RentForm = ({
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <KeyboardAvoidingView
+      style={[styles.container, { backgroundColor: colors.background }]}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+    >
       <ScrollView
         style={styles.scrollContent}
         contentContainerStyle={{
@@ -194,59 +221,11 @@ export const RentForm = ({
           paddingBottom: spacing.lg,
         }}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
       >
         <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
           <View>
-            <View style={{ marginBottom: spacing.lg }}>
-              <InputField
-                label={i18n.t('rents:form.fields.description.label')}
-                placeholder={i18n.t(
-                  'rents:form.fields.description.placeholder',
-                )}
-                value={description}
-                onChangeText={setDescription}
-                variant="outline"
-                size="large"
-              />
-            </View>
-            <View style={{ marginBottom: spacing.md }}>
-              <InputField
-                label={i18n.t('rents:form.fields.tenant.label')}
-                placeholder={i18n.t('rents:form.fields.tenant.placeholder')}
-                value={tenant}
-                onChangeText={setTenant}
-                variant="outline"
-                size="large"
-              />
-            </View>
-            <View style={{ marginBottom: spacing.md }}>
-              <Label
-                variant="secondary"
-                size="medium"
-                weight="medium"
-                style={{ marginBottom: spacing.sm }}
-              >
-                {i18n.t('rents:form.fields.platform.label')}
-              </Label>
-              <TouchableOpacity
-                style={[
-                  styles.dropdownContainer,
-                  {
-                    backgroundColor: colors.backgroundSecondary,
-                    borderColor: colors.border,
-                    borderRadius: 8,
-                    padding: spacing.md,
-                  },
-                ]}
-                onPress={() => setShowPlatformDropdown(true)}
-              >
-                <Label variant="primary" size="medium">
-                  {platformOptions.find(option => option.value === platform)
-                    ?.label || i18n.t('rents:form.fields.platform.placeholder')}
-                </Label>
-                <IconSymbol name="chevron.down" size={16} color={colors.text} />
-              </TouchableOpacity>
-            </View>
             <View style={{ marginBottom: spacing.md }}>
               <InputField
                 label={i18n.t('rents:form.fields.amount.label')}
@@ -324,38 +303,90 @@ export const RentForm = ({
                 />
               </View>
             </View>
+            <View style={{ marginBottom: spacing.md }}>
+              <Label
+                variant="secondary"
+                size="medium"
+                weight="medium"
+                style={{ marginBottom: spacing.sm }}
+              >
+                {i18n.t('rents:form.fields.platform.label')}
+              </Label>
+              <TouchableOpacity
+                style={[
+                  styles.dropdownContainer,
+                  {
+                    backgroundColor: colors.backgroundSecondary,
+                    borderColor: colors.border,
+                    borderRadius: 8,
+                    padding: spacing.md,
+                  },
+                ]}
+                onPress={() => setShowPlatformDropdown(true)}
+              >
+                <Label variant="primary" size="medium">
+                  {platformOptions.find(option => option.value === platform)
+                    ?.label || i18n.t('rents:form.fields.platform.placeholder')}
+                </Label>
+                <IconSymbol name="chevron.down" size={16} color={colors.text} />
+              </TouchableOpacity>
+            </View>
+            <View style={{ marginBottom: spacing.md }}>
+              <InputField
+                label={i18n.t('rents:form.fields.tenant.label')}
+                placeholder={i18n.t('rents:form.fields.tenant.placeholder')}
+                value={tenant}
+                onChangeText={setTenant}
+                variant="outline"
+                size="large"
+              />
+            </View>
+            <View style={{ marginBottom: spacing.lg }}>
+              <InputField
+                label={i18n.t('rents:form.fields.description.label')}
+                placeholder={i18n.t(
+                  'rents:form.fields.description.placeholder',
+                )}
+                value={description}
+                onChangeText={setDescription}
+                variant="outline"
+                size="large"
+              />
+            </View>
           </View>
         </TouchableWithoutFeedback>
       </ScrollView>
-      <View
-        style={{
-          paddingHorizontal: spacing.lg,
-          paddingBottom: insets.bottom + spacing.md,
-          paddingTop: spacing.md,
-          borderTopColor: colors.border,
-          borderTopWidth: 1,
-        }}
-      >
-        <Button
-          title={i18n.t('rents:form.submit')}
-          onPress={handleSubmit}
-          variant="primary"
-          size="medium"
-          loading={isSubmitting || loading}
-          disabled={isSubmitting || loading || !isValid()}
-        />
-        {onCancel && (
-          <View style={{ marginTop: spacing.md }}>
-            <Button
-              title={i18n.t('rents:form.cancel')}
-              onPress={onCancel}
-              variant="outline"
-              size="medium"
-              disabled={isSubmitting || loading}
-            />
-          </View>
-        )}
-      </View>
+      {!isKeyboardVisible && (
+        <View
+          style={{
+            paddingHorizontal: spacing.lg,
+            paddingBottom: insets.bottom + spacing.md,
+            paddingTop: spacing.md,
+            borderTopColor: colors.border,
+            borderTopWidth: 1,
+          }}
+        >
+          <Button
+            title={i18n.t('rents:form.submit')}
+            onPress={handleSubmit}
+            variant="primary"
+            size="medium"
+            loading={isSubmitting || loading}
+            disabled={isSubmitting || loading || !isValid()}
+          />
+          {onCancel && (
+            <View style={{ marginTop: spacing.md }}>
+              <Button
+                title={i18n.t('rents:form.cancel')}
+                onPress={onCancel}
+                variant="outline"
+                size="medium"
+                disabled={isSubmitting || loading}
+              />
+            </View>
+          )}
+        </View>
+      )}
       <Modal
         visible={showPlatformDropdown}
         transparent={true}
@@ -422,7 +453,7 @@ export const RentForm = ({
           </View>
         </TouchableOpacity>
       </Modal>
-    </View>
+    </KeyboardAvoidingView>
   )
 }
 
