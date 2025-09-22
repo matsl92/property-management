@@ -62,9 +62,9 @@ export const RentForm = ({
   const [tenant, setTenant] = useState('')
   const [platform, setPlatform] = useState<'booking' | 'airbnb'>('booking')
   const [amount, setAmount] = useState('')
-  const [startDate, setStartDate] = useState<Date | null>(null)
-  const [endDate, setEndDate] = useState<Date | null>(null)
-  const [movementDate, setMovementDate] = useState<Date | null>(new Date())
+  const [startDate, setStartDate] = useState<Date>(new Date())
+  const [endDate, setEndDate] = useState<Date>(new Date())
+  const [movementDate, setMovementDate] = useState<Date>(new Date())
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [showPlatformDropdown, setShowPlatformDropdown] = useState(false)
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false)
@@ -102,9 +102,6 @@ export const RentForm = ({
       !!property &&
       description.trim().length > 0 &&
       tenant.trim().length > 0 &&
-      !!movementDate &&
-      !!startDate &&
-      !!endDate &&
       !Number.isNaN(Number(amount))
     )
   }
@@ -158,7 +155,7 @@ export const RentForm = ({
           amount: rentAmount,
           from: null,
           to: property!.operatingAccountId,
-          date: movementDate!.getTime(),
+          date: movementDate.getTime(),
         }
 
         const apiRent: APIRent = {
@@ -169,8 +166,8 @@ export const RentForm = ({
             tenant,
             platform,
             propertyId,
-            start: startDate!,
-            end: endDate!,
+            start: startDate,
+            end: endDate,
             createdAt: new Date(now),
             updatedAt: new Date(now),
           }),
@@ -195,8 +192,8 @@ export const RentForm = ({
         tenant,
         platform,
         propertyId,
-        start: startDate!,
-        end: endDate!,
+        start: startDate,
+        end: endDate,
         createdAt: new Date(),
         updatedAt: new Date(),
       })
@@ -248,7 +245,7 @@ export const RentForm = ({
               </Label>
               <View style={styles.datePickerContainer}>
                 <DateTimePicker
-                  value={startDate || new Date()}
+                  value={startDate}
                   mode="datetime"
                   display="default"
                   onChange={(_event, selectedDate) => {
@@ -270,7 +267,7 @@ export const RentForm = ({
               </Label>
               <View style={styles.datePickerContainer}>
                 <DateTimePicker
-                  value={endDate || new Date()}
+                  value={endDate}
                   mode="datetime"
                   display="default"
                   onChange={(_event, selectedDate) => {
@@ -292,7 +289,7 @@ export const RentForm = ({
               </Label>
               <View style={styles.datePickerContainer}>
                 <DateTimePicker
-                  value={movementDate || new Date()}
+                  value={movementDate}
                   mode="datetime"
                   display="default"
                   onChange={(_event, selectedDate) => {
@@ -460,9 +457,6 @@ export const RentForm = ({
 const styles = StyleSheet.create({
   container: { flex: 1 },
   scrollContent: { flex: 1 },
-  dateButton: {
-    borderWidth: 1,
-  },
   datePickerContainer: {},
   dropdownContainer: {
     flexDirection: 'row',
