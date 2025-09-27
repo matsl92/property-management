@@ -1,0 +1,31 @@
+{
+  "form": {
+    "title": "Add Expense",
+    "submit": "Add Expense",
+    "update": "Update Expense",
+    "cancel": "Cancel",
+    "fields": {
+      "amount": {
+        "label": "Amount",
+        "placeholder": "Enter expense amount",
+        "required": "Amount is required"
+      },
+      "date": {
+        "label": "Expense Date"
+      },
+      "movementDate": {
+        "label": "Payment Date"
+      },
+      "category": {
+        "label": "Category",
+        "placeholder": "Enter expense category",
+        "required": "Category is required"
+      },
+      "description": {
+        "label": "Description",
+        "placeholder": "Enter expense description",
+        "required": "Description is required"
+      }
+    }
+  }
+}

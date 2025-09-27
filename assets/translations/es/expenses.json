@@ -1,0 +1,31 @@
+{
+  "form": {
+    "title": "Agregar Gasto",
+    "submit": "Agregar Gasto",
+    "update": "Actualizar Gasto",
+    "cancel": "Cancelar",
+    "fields": {
+      "amount": {
+        "label": "Monto",
+        "placeholder": "Ingrese el monto del gasto",
+        "required": "El monto es requerido"
+      },
+      "date": {
+        "label": "Fecha del Gasto"
+      },
+      "movementDate": {
+        "label": "Fecha de Pago"
+      },
+      "category": {
+        "label": "Categoría",
+        "placeholder": "Ingrese la categoría del gasto",
+        "required": "La categoría es requerida"
+      },
+      "description": {
+        "label": "Descripción",
+        "placeholder": "Ingrese la descripción del gasto",
+        "required": "La descripción es requerida"
+      }
+    }
+  }
+}

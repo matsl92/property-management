@@ -1,4 +1,5 @@
 import enAuth from '@/assets/translations/en/auth.json'
+import enExpenses from '@/assets/translations/en/expenses.json'
 import enMedia from '@/assets/translations/en/media.json'
 import enPermission from '@/assets/translations/en/permission.json'
 import enProfile from '@/assets/translations/en/profile.json'
@@ -6,6 +7,7 @@ import enProperties from '@/assets/translations/en/properties.json'
 import enRents from '@/assets/translations/en/rents.json'
 import enShared from '@/assets/translations/en/shared.json'
 import esAuth from '@/assets/translations/es/auth.json'
+import esExpenses from '@/assets/translations/es/expenses.json'
 import esMedia from '@/assets/translations/es/media.json'
 import esPermission from '@/assets/translations/es/permission.json'
 import esProfile from '@/assets/translations/es/profile.json'
@@ -39,6 +41,7 @@ const resources = {
     media: enMedia,
     properties: enProperties,
     rents: enRents,
+    expenses: enExpenses,
   },
   es: {
     shared: esShared,
@@ -48,6 +51,7 @@ const resources = {
     media: esMedia,
     properties: esProperties,
     rents: esRents,
+    expenses: esExpenses,
   },
 }
 
