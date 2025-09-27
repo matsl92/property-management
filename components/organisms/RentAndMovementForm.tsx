@@ -2,7 +2,7 @@ import { Button } from '@/components/atoms/Button'
 import { InputField } from '@/components/atoms/InputField'
 import { Label } from '@/components/atoms/Label'
 import { IconSymbol } from '@/components/ui/IconSymbol'
-import { getPlatformOptions } from '@/constants/defaultValues'
+import { DEFAULT_PLATFORM, getPlatformOptions } from '@/constants/defaultValues'
 import { useI18n } from '@/contexts/I18nContext'
 import { useProperty } from '@/contexts/PropertyContext'
 import { db } from '@/firebase/config'
@@ -11,6 +11,7 @@ import { useTheme } from '@/hooks/useTheme'
 import { APIAccount, APIMovement, APIRent } from '@/shared/types/api'
 import { MovementTypes } from '@/shared/types/base'
 import { Rent } from '@/shared/types/local'
+import { RentWithMovement } from '@/types/property'
 import {
   convertAPIAccountToAccount,
   convertRentToAPIRent,
@@ -31,21 +32,30 @@ import {
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-interface RentFormProps {
+type ModifiableRent = Omit<
+  Rent,
+  'id' | 'movementId' | 'propertyId' | 'createdAt' | 'updatedAt'
+>
+
+interface RentAndMovementFormProps {
   propertyId: string
+  formData?: RentWithMovement
   onSubmitSuccess: (rent: Partial<Rent>) => void
   onSubmitError: (error: Error) => void
+  variant: 'create' | 'update'
   onCancel?: () => void
   loading?: boolean
 }
 
-export const RentForm = ({
+export const RentAndMovementForm = ({
   propertyId,
+  formData,
   onSubmitSuccess,
   onSubmitError,
+  variant,
   onCancel,
   loading = false,
-}: RentFormProps) => {
+}: RentAndMovementFormProps) => {
   const { colors, spacing } = useTheme()
   const { i18n } = useI18n()
   const insets = useSafeAreaInsets()
@@ -58,13 +68,20 @@ export const RentForm = ({
 
   const platformOptions = useMemo(() => getPlatformOptions(i18n.t), [i18n.t])
 
-  const [description, setDescription] = useState('')
-  const [tenant, setTenant] = useState('')
-  const [platform, setPlatform] = useState<'booking' | 'airbnb'>('booking')
-  const [amount, setAmount] = useState('')
-  const [startDate, setStartDate] = useState<Date>(new Date())
-  const [endDate, setEndDate] = useState<Date>(new Date())
-  const [movementDate, setMovementDate] = useState<Date>(new Date())
+  const [localFormData, setLocalFormData] = useState<ModifiableRent>({
+    description: formData?.description || '',
+    tenant: formData?.tenant || '',
+    platform: formData?.platform || DEFAULT_PLATFORM,
+    start: formData?.start || new Date(),
+    end: formData?.end || new Date(),
+  })
+  const [amount, setAmount] = useState(formData?.amount?.toString() || '')
+  const [movementDate, setMovementDate] = useState<Date>(
+    variant === 'create' ? new Date() : formData?.date || new Date(),
+  )
+  const [errors, setErrors] = useState<
+    Partial<ModifiableRent & { amount: string }>
+  >({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [showPlatformDropdown, setShowPlatformDropdown] = useState(false)
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false)
@@ -94,22 +111,59 @@ export const RentForm = ({
     const decimalCount = (numericText.match(/\./g) || []).length
     if (decimalCount <= 1) {
       setAmount(numericText)
+      if (errors.amount) {
+        setErrors(prev => ({ ...prev, amount: undefined }))
+      }
     }
   }
 
-  const isValid = () => {
-    return (
-      !!property &&
-      description.trim().length > 0 &&
-      tenant.trim().length > 0 &&
-      !Number.isNaN(Number(amount))
-    )
+  const validateForm = (): boolean => {
+    const newErrors: Partial<ModifiableRent & { amount: string }> = {}
+
+    if (!localFormData.description?.trim()) {
+      newErrors.description = i18n.t('rents:form.fields.description.required')
+    }
+
+    if (!localFormData.tenant?.trim()) {
+      newErrors.tenant = i18n.t('rents:form.fields.tenant.required')
+    }
+
+    if (!amount.trim() || Number.isNaN(Number(amount)) || Number(amount) <= 0) {
+      newErrors.amount = i18n.t('rents:form.fields.amount.required')
+    }
+
+    setErrors(newErrors)
+    return Object.keys(newErrors).length === 0
   }
 
-  const handleSubmit = async () => {
-    if (!isValid()) return
-    setIsSubmitting(true)
+  const prepareRentForSubmission = (modifiableData: ModifiableRent): Rent => {
+    const now = new Date()
 
+    if (variant === 'create') {
+      return {
+        id: '',
+        movementId: '',
+        ...modifiableData,
+        propertyId,
+        createdAt: now,
+        updatedAt: now,
+      }
+    } else {
+      if (!formData) {
+        throw new Error('Form data is required for updates')
+      }
+      return {
+        id: formData.rentId,
+        movementId: formData.movementId,
+        ...modifiableData,
+        propertyId,
+        createdAt: formData.createdAt,
+        updatedAt: now,
+      }
+    }
+  }
+
+  const handleCreateRent = async () => {
     try {
       const now = Date.now()
       const movementRef = doc(subcollections.movements(propertyId))
@@ -162,12 +216,12 @@ export const RentForm = ({
           ...convertRentToAPIRent({
             id: rentRef.id,
             movementId: movementRef.id,
-            description,
-            tenant,
-            platform,
+            description: localFormData.description,
+            tenant: localFormData.tenant,
+            platform: localFormData.platform,
             propertyId,
-            start: startDate,
-            end: endDate,
+            start: localFormData.start,
+            end: localFormData.end,
             createdAt: new Date(now),
             updatedAt: new Date(now),
           }),
@@ -185,24 +239,157 @@ export const RentForm = ({
         transaction.update(operatingAccountRef, updatedAccountData)
       })
 
-      onSubmitSuccess({
+      return {
         id: rentRef.id,
         movementId: movementRef.id,
-        description,
-        tenant,
-        platform,
+        description: localFormData.description,
+        tenant: localFormData.tenant,
+        platform: localFormData.platform,
         propertyId,
-        start: startDate,
-        end: endDate,
+        start: localFormData.start,
+        end: localFormData.end,
         createdAt: new Date(),
         updatedAt: new Date(),
+      }
+    } catch (error) {
+      throw error as Error
+    }
+  }
+
+  const handleUpdateRent = async (rentData: Rent) => {
+    try {
+      if (!formData) {
+        throw new Error('Form data is required for updates')
+      }
+
+      if (!formData.rentId) {
+        throw new Error('Rent ID is required for updates')
+      }
+
+      if (!formData.movementId) {
+        throw new Error('Movement ID is required for updates')
+      }
+
+      const now = Date.now()
+      const rentRef = subdocs.rent(propertyId, formData.rentId)
+      const movementRef = subdocs.movement(propertyId, formData.movementId)
+      const operatingAccountRef = subdocs.account(
+        propertyId,
+        property!.operatingAccountId,
+      )
+
+      await runTransaction(db, async transaction => {
+        const [operatingAccountDoc, currentMovementDoc] = await Promise.all([
+          transaction.get(operatingAccountRef),
+          transaction.get(movementRef),
+        ])
+
+        if (!operatingAccountDoc.exists()) {
+          throw new Error(
+            `Operating account ${
+              property!.operatingAccountId
+            } not found for property ${propertyId}`,
+          )
+        }
+
+        if (!currentMovementDoc.exists()) {
+          throw new Error(
+            `Movement ${formData.movementId} not found for property ${propertyId}`,
+          )
+        }
+
+        const apiAccountData = operatingAccountDoc.data()
+        const currentMovementData = currentMovementDoc.data()
+
+        if (!apiAccountData) {
+          throw new Error(
+            `Operating account ${
+              property!.operatingAccountId
+            } has no data for property ${propertyId}`,
+          )
+        }
+
+        if (!currentMovementData) {
+          throw new Error(
+            `Movement ${formData.movementId} has no data for property ${propertyId}`,
+          )
+        }
+
+        const currentAccount = convertAPIAccountToAccount(
+          property!.operatingAccountId,
+          apiAccountData,
+        )
+
+        if (typeof currentAccount.balance !== 'number') {
+          throw new Error('Invalid account balance data')
+        }
+
+        const oldAmount = currentMovementData.amount || 0
+        const newAmount = Number(amount)
+        const balanceAdjustment = newAmount - oldAmount
+        const newBalance = currentAccount.balance + balanceAdjustment
+
+        const apiRentUpdates: Partial<APIRent> = {
+          ...convertRentToAPIRent(rentData),
+          updatedAt: now,
+        }
+        delete apiRentUpdates.createdAt
+
+        const apiMovementUpdates: Partial<APIMovement> = {
+          amount: newAmount,
+          date: movementDate.getTime(),
+        }
+
+        const updatedAccountData: APIAccount = {
+          ...apiAccountData,
+          balance: newBalance,
+          updatedAt: now,
+        }
+
+        transaction.update(rentRef, apiRentUpdates)
+        transaction.update(movementRef, apiMovementUpdates)
+        transaction.update(operatingAccountRef, updatedAccountData)
       })
-    } catch (e) {
-      console.error(e)
-      onSubmitError(e as Error)
+
+      return {
+        ...formData,
+        ...localFormData,
+        id: formData.rentId,
+        movementId: formData.movementId
+      }
+    } catch (error) {
+      throw error
+    }
+  }
+
+  const handleSubmit = async () => {
+    if (!validateForm()) return
+
+    setIsSubmitting(true)
+    try {
+      const rentData = prepareRentForSubmission(localFormData)
+
+      let result: Partial<Rent>
+      if (variant === 'create') {
+        result = await handleCreateRent()
+      } else {
+        result = await handleUpdateRent(rentData)
+      }
+
+      onSubmitSuccess(result)
+    } catch (error) {
+      console.error(`Rent ${variant} error:`, error)
+      onSubmitError(error as Error)
     } finally {
       setIsSubmitting(false)
     }
+  }
+
+  const getSubmitButtonText = () => {
+    if (variant === 'create') {
+      return i18n.t('rents:form.submit')
+    }
+    return i18n.t('rents:form.update')
   }
 
   return (
@@ -229,6 +416,7 @@ export const RentForm = ({
                 placeholder={i18n.t('rents:form.fields.amount.placeholder')}
                 value={amount}
                 onChangeText={handleAmountChange}
+                error={errors.amount}
                 variant="outline"
                 size="large"
                 keyboardType="numeric"
@@ -245,12 +433,15 @@ export const RentForm = ({
               </Label>
               <View style={styles.datePickerContainer}>
                 <DateTimePicker
-                  value={startDate}
+                  value={localFormData.start}
                   mode="datetime"
                   display="default"
                   onChange={(_event, selectedDate) => {
                     if (selectedDate) {
-                      setStartDate(selectedDate)
+                      setLocalFormData(prev => ({
+                        ...prev,
+                        start: selectedDate,
+                      }))
                     }
                   }}
                 />
@@ -267,12 +458,12 @@ export const RentForm = ({
               </Label>
               <View style={styles.datePickerContainer}>
                 <DateTimePicker
-                  value={endDate}
+                  value={localFormData.end}
                   mode="datetime"
                   display="default"
                   onChange={(_event, selectedDate) => {
                     if (selectedDate) {
-                      setEndDate(selectedDate)
+                      setLocalFormData(prev => ({ ...prev, end: selectedDate }))
                     }
                   }}
                 />
@@ -322,8 +513,9 @@ export const RentForm = ({
                 onPress={() => setShowPlatformDropdown(true)}
               >
                 <Label variant="primary" size="medium">
-                  {platformOptions.find(option => option.value === platform)
-                    ?.label || i18n.t('rents:form.fields.platform.placeholder')}
+                  {platformOptions.find(
+                    option => option.value === localFormData.platform,
+                  )?.label || i18n.t('rents:form.fields.platform.placeholder')}
                 </Label>
                 <IconSymbol name="chevron.down" size={16} color={colors.text} />
               </TouchableOpacity>
@@ -332,8 +524,14 @@ export const RentForm = ({
               <InputField
                 label={i18n.t('rents:form.fields.tenant.label')}
                 placeholder={i18n.t('rents:form.fields.tenant.placeholder')}
-                value={tenant}
-                onChangeText={setTenant}
+                value={localFormData.tenant}
+                onChangeText={text => {
+                  setLocalFormData(prev => ({ ...prev, tenant: text }))
+                  if (errors.tenant) {
+                    setErrors(prev => ({ ...prev, tenant: undefined }))
+                  }
+                }}
+                error={errors.tenant}
                 variant="outline"
                 size="large"
               />
@@ -344,8 +542,14 @@ export const RentForm = ({
                 placeholder={i18n.t(
                   'rents:form.fields.description.placeholder',
                 )}
-                value={description}
-                onChangeText={setDescription}
+                value={localFormData.description}
+                onChangeText={text => {
+                  setLocalFormData(prev => ({ ...prev, description: text }))
+                  if (errors.description) {
+                    setErrors(prev => ({ ...prev, description: undefined }))
+                  }
+                }}
+                error={errors.description}
                 variant="outline"
                 size="large"
               />
@@ -364,12 +568,12 @@ export const RentForm = ({
           }}
         >
           <Button
-            title={i18n.t('rents:form.submit')}
+            title={getSubmitButtonText()}
             onPress={handleSubmit}
             variant="primary"
             size="medium"
             loading={isSubmitting || loading}
-            disabled={isSubmitting || loading || !isValid()}
+            disabled={isSubmitting || loading}
           />
           {onCancel && (
             <View style={{ marginTop: spacing.md }}>
@@ -420,7 +624,7 @@ export const RentForm = ({
                   styles.optionItem,
                   {
                     backgroundColor:
-                      platform === option.value
+                      localFormData.platform === option.value
                         ? colors.primary
                         : colors.backgroundSecondary,
                     borderRadius: 8,
@@ -429,7 +633,10 @@ export const RentForm = ({
                   },
                 ]}
                 onPress={() => {
-                  setPlatform(option.value as 'booking' | 'airbnb')
+                  setLocalFormData(prev => ({
+                    ...prev,
+                    platform: option.value,
+                  }))
                   setShowPlatformDropdown(false)
                 }}
               >
@@ -438,7 +645,7 @@ export const RentForm = ({
                   size="medium"
                   style={{
                     color:
-                      platform === option.value
+                      localFormData.platform === option.value
                         ? colors.background
                         : colors.text,
                   }}

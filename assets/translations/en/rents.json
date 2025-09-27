@@ -2,15 +2,18 @@
   "form": {
     "title": "Add Rent",
     "submit": "Create Rent",
+    "update": "Update Rent",
     "cancel": "Cancel",
     "fields": {
       "description": {
         "label": "Description",
-        "placeholder": "Rent description"
+        "placeholder": "Rent description",
+        "required": "Description is required"
       },
       "tenant": {
         "label": "Tenant",
-        "placeholder": "Tenant name"
+        "placeholder": "Tenant name",
+        "required": "Tenant name is required"
       },
       "platform": {
         "label": "Platform",
@@ -22,7 +25,8 @@
       },
       "amount": {
         "label": "Amount",
-        "placeholder": "0"
+        "placeholder": "0",
+        "required": "Valid amount is required"
       },
       "startDate": {
         "label": "Start Date"

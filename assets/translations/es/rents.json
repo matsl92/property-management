@@ -2,15 +2,18 @@
   "form": {
     "title": "Agregar Renta",
     "submit": "Crear Renta",
+    "update": "Actualizar Renta",
     "cancel": "Cancelar",
     "fields": {
       "description": {
         "label": "Descripción",
-        "placeholder": "Descripción de la renta"
+        "placeholder": "Descripción de la renta",
+        "required": "La descripción es obligatoria"
       },
       "tenant": {
         "label": "Inquilino",
-        "placeholder": "Nombre del inquilino"
+        "placeholder": "Nombre del inquilino",
+        "required": "El nombre del inquilino es obligatorio"
       },
       "platform": {
         "label": "Plataforma",
@@ -22,7 +25,8 @@
       },
       "amount": {
         "label": "Monto",
-        "placeholder": "0"
+        "placeholder": "0",
+        "required": "Un monto válido es obligatorio"
       },
       "startDate": {
         "label": "Fecha de Inicio"
