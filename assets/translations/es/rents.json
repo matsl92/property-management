@@ -1,4 +1,5 @@
 {
+  "name": "Renta",
   "form": {
     "title": "Agregar Renta",
     "submit": "Crear Renta",

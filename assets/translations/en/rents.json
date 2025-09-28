@@ -1,4 +1,5 @@
 {
+  "name": "Rent",
   "form": {
     "title": "Add Rent",
     "submit": "Create Rent",

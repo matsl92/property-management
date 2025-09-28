@@ -1,4 +1,5 @@
 {
+  "name": "Gasto",
   "form": {
     "title": "Agregar Gasto",
     "submit": "Agregar Gasto",

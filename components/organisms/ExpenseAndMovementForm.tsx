@@ -9,11 +9,11 @@ import { useTheme } from '@/hooks/useTheme'
 import { APIAccount, APIExpense, APIMovement } from '@/shared/types/api'
 import { MovementTypes } from '@/shared/types/base'
 import { Expense } from '@/shared/types/local'
-import { ExpenseWithMovement } from '@/types/property'
 import {
   convertAPIAccountToAccount,
   convertExpenseToAPIExpense,
 } from '@/shared/utils/converters'
+import { ExpenseWithMovement } from '@/types/property'
 import DateTimePicker from '@react-native-community/datetimepicker'
 import { doc, runTransaction } from '@react-native-firebase/firestore'
 import { useEffect, useMemo, useState } from 'react'
@@ -100,7 +100,7 @@ export const ExpenseAndMovementForm = ({
 
   const handleAmountChange = (text: string) => {
     const numericText = text.replace(/[^0-9.]/g, '')
-    const decimalCount = (numericText.match(/\\./g) || []).length
+    const decimalCount = (numericText.match(/\./g) || []).length
     if (decimalCount <= 1) {
       setAmount(numericText)
       if (errors.amount) {
@@ -113,7 +113,9 @@ export const ExpenseAndMovementForm = ({
     const newErrors: Partial<ModifiableExpense & { amount: string }> = {}
 
     if (!localFormData.description?.trim()) {
-      newErrors.description = i18n.t('expenses:form.fields.description.required')
+      newErrors.description = i18n.t(
+        'expenses:form.fields.description.required',
+      )
     }
 
     if (!localFormData.category?.trim()) {
@@ -128,7 +130,9 @@ export const ExpenseAndMovementForm = ({
     return Object.keys(newErrors).length === 0
   }
 
-  const prepareExpenseForSubmission = (modifiableData: ModifiableExpense): Expense => {
+  const prepareExpenseForSubmission = (
+    modifiableData: ModifiableExpense,
+  ): Expense => {
     const now = new Date()
 
     if (variant === 'create') {
@@ -341,7 +345,7 @@ export const ExpenseAndMovementForm = ({
         ...formData,
         ...localFormData,
         id: formData.expenseId,
-        movementId: formData.movementId
+        movementId: formData.movementId,
       }
     } catch (error) {
       throw error
@@ -458,7 +462,9 @@ export const ExpenseAndMovementForm = ({
             <View style={{ marginBottom: spacing.md }}>
               <InputField
                 label={i18n.t('expenses:form.fields.category.label')}
-                placeholder={i18n.t('expenses:form.fields.category.placeholder')}
+                placeholder={i18n.t(
+                  'expenses:form.fields.category.placeholder',
+                )}
                 value={localFormData.category}
                 onChangeText={text => {
                   setLocalFormData(prev => ({ ...prev, category: text }))
