@@ -86,7 +86,6 @@ export const PropertyDetailsContent = ({
         activeTab={activeTab}
         onTabChange={setActiveTab}
         containerStyle={{
-          marginTop: spacing.lg,
           marginHorizontal: spacing.lg,
         }}
       />

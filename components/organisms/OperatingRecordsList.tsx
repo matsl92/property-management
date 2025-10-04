@@ -90,6 +90,7 @@ export const OperatingRecordsList = ({
           styles.listContainer,
           {
             paddingHorizontal: spacing.lg,
+            paddingTop: spacing.xs,
             paddingBottom: bottomTabOverflow + spacing.xl + 60,
             flexGrow: 1,
           },
