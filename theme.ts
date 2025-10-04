@@ -17,9 +17,9 @@ const baseColors = {
 
 const lightColors = {
   ...baseColors,
-  background: '#EEEFE0',
-  backgroundSecondary: '#D1D8BE',
-  backgroundTertiary: '#A7C1A8',
+  background: '#e3f2fd',
+  backgroundSecondary: '#bbdefb',
+  backgroundTertiary: '#90caf9',
   text: '#11181C',
   textSecondary: '#21292e',
   textTertiary: '#323b40',
@@ -28,13 +28,13 @@ const lightColors = {
   icon: '#11181C',
   iconSecondary: '#21292e',
   tabIconDefault: '#323b40',
-  border: '#C8D0C8',
-  borderSecondary: '#DDE4DD',
+  border: '#83c0f2',
+  borderSecondary: '#68b4f2',
   backdrop: 'rgba(17, 28, 17, 0.5)',
-  placeholder: '#8A9A8A',
+  placeholder: '#435159',
   shadow: 'rgba(19, 28, 19, 0.12)',
   notification: '#FF453A',
-  card: '#EEEFE0',
+  card: '#e3f2fd',
 }
 
 type AppColors = typeof lightColors
