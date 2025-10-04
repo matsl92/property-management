@@ -6,5 +6,7 @@
   },
   "actions": {
     "cancel": "Cancel"
-  }
+  },
+  "period": "Period",
+  "labels": "Labels"
 }

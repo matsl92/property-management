@@ -1,13 +1,10 @@
 import { docs, subcollections } from '@/firebase/firestore'
-import { MovementTypes } from '@/shared/types/base'
 import {
   Account,
   Expense,
-  ExpenseMovement,
   Movement,
   Property,
   Rent,
-  RentMovement,
 } from '@/shared/types/local'
 import {
   convertAPIAccountToAccount,
@@ -16,6 +13,7 @@ import {
   convertAPIPropertyToProperty,
   convertAPIRentToRent,
 } from '@/shared/utils/converters'
+import { isExpenseMovement, isRentMovement } from '@/shared/utils/typeGuards'
 import {
   AccountWithInnerData,
   ExpenseWithMovement,
@@ -75,17 +73,6 @@ export const PropertyProvider: FC<PropertyProviderProps> = ({ children }) => {
   const [rawRents, setRawRents] = useState<Map<string, Map<string, Rent>>>(
     () => new Map<string, Map<string, Rent>>(),
   )
-
-  // Type guards for movement types
-  const isExpenseMovement = (
-    movement: Movement,
-  ): movement is ExpenseMovement => {
-    return movement.type === MovementTypes.EXPENSE && 'expenseId' in movement
-  }
-
-  const isRentMovement = (movement: Movement): movement is RentMovement => {
-    return movement.type === MovementTypes.RENT && 'rentId' in movement
-  }
 
   const aggregatePropertyData = useCallback(
     (propertyId: string): PropertyWithInnerData | null => {

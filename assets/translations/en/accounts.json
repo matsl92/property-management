@@ -1,0 +1,5 @@
+{
+  "account": "Account",
+  "noOperatingAccount": "No Operating Account Found",
+  "noOperatingAccountDescription": "This property does not have a configured operating account."
+}

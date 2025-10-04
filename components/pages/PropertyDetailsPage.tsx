@@ -1,33 +1,66 @@
 import { Label } from '@/components/atoms/Label'
 import { FormModal } from '@/components/molecules/FormModal'
+import { PropertyHeader } from '@/components/molecules/PropertyHeader'
+import { ExpenseAndMovementForm } from '@/components/organisms/ExpenseAndMovementForm'
+import { PropertyDetailsContent } from '@/components/organisms/PropertyDetailsContent'
 import { PropertyForm } from '@/components/organisms/PropertyForm'
-import { RentForm } from '@/components/organisms/RentForm'
-import { IconSymbol } from '@/components/ui/IconSymbol'
-import { useBottomTabOverflow } from '@/components/ui/TabBarBackground'
+import { RecordCreationForm } from '@/components/organisms/RecordCreationForm'
+import { RentAndMovementForm } from '@/components/organisms/RentAndMovementForm'
 import { useI18n } from '@/contexts/I18nContext'
 import { useProperty } from '@/contexts/PropertyContext'
 import { useUser } from '@/contexts/UserContext'
 import { useTheme } from '@/hooks/useTheme'
-import { Property } from '@/shared/types/local'
-import { Image } from 'expo-image'
+import { isRentWithMovement } from '@/shared/utils/typeGuards'
+import {
+  ExpenseWithMovement,
+  PropertyWithInnerData,
+  RentWithMovement,
+} from '@/types/property'
 import { Stack, useLocalSearchParams } from 'expo-router'
-import { useState } from 'react'
-import { FlatList, StyleSheet, TouchableOpacity, View } from 'react-native'
-
-type TabOption = 'records' | 'statistics'
+import { useMemo, useState } from 'react'
+import { StyleSheet, View } from 'react-native'
 
 export const PropertyDetailsPage = () => {
-  const { colors, spacing, borderRadius } = useTheme()
+  const { colors, spacing } = useTheme()
   const { i18n } = useI18n()
   const { getPropertyById } = useProperty()
   const { propertyId } = useLocalSearchParams<{ propertyId: string }>()
-  const [activeTab, setActiveTab] = useState<TabOption>('records')
   const [isEditModalVisible, setIsEditModalVisible] = useState(false)
-  const [isAddRentModalVisible, setIsAddRentModalVisible] = useState(false)
-  const bottomTabOverflow = useBottomTabOverflow()
+  const [isAddRecordModalVisible, setIsAddRecordModalVisible] = useState(false)
+  const [isEditExpenseModalVisible, setIsEditExpenseModalVisible] =
+    useState(false)
+  const [isEditRentModalVisible, setIsEditRentModalVisible] = useState(false)
+  const [selectedExpenseData, setSelectedExpenseData] =
+    useState<ExpenseWithMovement | null>(null)
+  const [selectedRentData, setSelectedRentData] =
+    useState<RentWithMovement | null>(null)
+  const [recordModalTitle, setRecordModalTitle] = useState(
+    i18n.t('expenses:form.title'),
+  )
   const { user } = useUser()
 
   const property = getPropertyById(propertyId || '')
+
+  // Get operating account and its movements
+  const operatingAccountData = useMemo(() => {
+    if (!property) return null
+
+    const operatingAccount = property.accounts.find(
+      account => account.id === property.operatingAccountId,
+    )
+
+    if (!operatingAccount) return null
+
+    // Sort movements by date (most recent first)
+    const sortedMovements = [...operatingAccount.movements].sort(
+      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+    )
+
+    return {
+      account: operatingAccount,
+      movements: sortedMovements,
+    }
+  }, [property])
 
   if (!property) {
     return (
@@ -49,14 +82,14 @@ export const PropertyDetailsPage = () => {
   }
 
   const handleAddRecord = () => {
-    setIsAddRentModalVisible(true)
+    setIsAddRecordModalVisible(true)
   }
 
   const handleEditAction = () => {
     setIsEditModalVisible(true)
   }
 
-  const handleFormSuccess = (_data: Partial<Property>) => {
+  const handleFormSuccess = (_data: Partial<PropertyWithInnerData>) => {
     setIsEditModalVisible(false)
   }
 
@@ -66,156 +99,51 @@ export const PropertyDetailsPage = () => {
     setIsEditModalVisible(false)
   }
 
-  const handleRentSuccess = () => {
-    setIsAddRentModalVisible(false)
+  const handleRecordSuccess = () => {
+    setIsAddRecordModalVisible(false)
   }
 
-  const handleRentError = (_e: Error) => {}
+  const handleRecordError = (_e: Error) => {}
 
-  const handleRentCancel = () => {
-    setIsAddRentModalVisible(false)
+  const handleRecordCancel = () => {
+    setIsAddRecordModalVisible(false)
   }
 
-  const renderTabButton = (option: TabOption, title: string) => (
-    <TouchableOpacity
-      style={[
-        styles.tabButton,
-        {
-          backgroundColor:
-            activeTab === option
-              ? colors.background
-              : colors.backgroundSecondary,
-          borderRadius: borderRadius.md,
-          paddingHorizontal: spacing.lg,
-          paddingVertical: spacing.md,
-          marginRight: spacing.sm,
-        },
-      ]}
-      onPress={() => setActiveTab(option)}
-    >
-      <Label
-        variant="primary"
-        size="medium"
-        weight="medium"
-        style={{
-          color: activeTab === option ? colors.primary : colors.text,
-        }}
-      >
-        {title}
-      </Label>
-    </TouchableOpacity>
-  )
+  const handleRecordItemTap = (
+    item: RentWithMovement | ExpenseWithMovement,
+  ) => {
+    if (isRentWithMovement(item)) {
+      setSelectedRentData(item)
+      setIsEditRentModalVisible(true)
+    } else {
+      setSelectedExpenseData(item)
+      setIsEditExpenseModalVisible(true)
+    }
+  }
 
-  const RecordsEmpty = () => (
-    <View style={[styles.emptyContainer, { padding: spacing.xl }]}>
-      <Label variant="secondary" size="medium" align="center">
-        {i18n.t('properties:details.empty.records.title')}
-      </Label>
-      <Label
-        variant="tertiary"
-        size="small"
-        align="center"
-        style={{ marginTop: spacing.sm }}
-      >
-        {i18n.t('properties:details.empty.records.subtitle')}
-      </Label>
-    </View>
-  )
+  const handleEditExpenseSuccess = () => {
+    setIsEditExpenseModalVisible(false)
+    setSelectedExpenseData(null)
+  }
 
-  const StatisticsEmpty = () => (
-    <View style={[styles.emptyContainer, { padding: spacing.xl }]}>
-      <Label variant="secondary" size="medium" align="center">
-        {i18n.t('properties:details.empty.statistics.title')}
-      </Label>
-      <Label
-        variant="tertiary"
-        size="small"
-        align="center"
-        style={{ marginTop: spacing.sm }}
-      >
-        {i18n.t('properties:details.empty.statistics.subtitle')}
-      </Label>
-    </View>
-  )
+  const handleEditExpenseError = (_e: Error) => {}
 
-  const renderRecordsTab = () => (
-    <>
-      <FlatList
-        data={[]}
-        renderItem={() => null}
-        keyExtractor={(item, index) => index.toString()}
-        contentContainerStyle={[
-          styles.listContainer,
-          {
-            paddingHorizontal: spacing.lg,
-            paddingBottom: bottomTabOverflow + spacing.xl + 60,
-            flexGrow: 1,
-          },
-        ]}
-        showsVerticalScrollIndicator={false}
-        ListEmptyComponent={<RecordsEmpty />}
-      />
+  const handleEditExpenseCancel = () => {
+    setIsEditExpenseModalVisible(false)
+    setSelectedExpenseData(null)
+  }
 
-      <TouchableOpacity
-        style={[
-          styles.fab,
-          {
-            backgroundColor: colors.primary,
-            bottom: bottomTabOverflow + spacing.lg,
-            right: spacing.lg,
-            borderRadius: 28,
-            shadowColor: colors.text,
-          },
-        ]}
-        onPress={handleAddRecord}
-        activeOpacity={0.8}
-      >
-        <Label
-          variant="primary"
-          size="xlarge"
-          weight="bold"
-          style={{ color: colors.background, fontSize: 24 }}
-        >
-          +
-        </Label>
-      </TouchableOpacity>
+  const handleEditRentSuccess = () => {
+    setIsEditRentModalVisible(false)
+    setSelectedRentData(null)
+  }
 
-      <FormModal
-        visible={isAddRentModalVisible}
-        title={i18n.t('rents:form.title')}
-        onClose={handleRentCancel}
-        size="default"
-        presentationStyle="pageSheet"
-        animationType="slide"
-      >
-        <RentForm
-          propertyId={property.id}
-          onSubmitSuccess={handleRentSuccess}
-          onSubmitError={handleRentError}
-          onCancel={handleRentCancel}
-        />
-      </FormModal>
-    </>
-  )
+  const handleEditRentError = (_e: Error) => {}
 
-  const renderStatisticsTab = () => (
-    <View
-      style={[
-        styles.listContainer,
-        {
-          paddingHorizontal: spacing.lg,
-          paddingBottom: spacing.xl,
-          flexGrow: 1,
-          justifyContent: 'center',
-        },
-      ]}
-    >
-      <StatisticsEmpty />
-    </View>
-  )
-
-  const content =
-    activeTab === 'records' ? renderRecordsTab() : renderStatisticsTab()
+  const handleEditRentCancel = () => {
+    setIsEditRentModalVisible(false)
+    setSelectedRentData(null)
+  }
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -235,74 +163,34 @@ export const PropertyDetailsPage = () => {
           },
         ]}
       >
-        <View style={styles.propertyInfo}>
-          {property.image ? (
-            <Image
-              source={{ uri: property.image }}
-              style={[styles.propertyImage, { borderRadius: borderRadius.md }]}
-              contentFit="cover"
-            />
-          ) : (
-            <View
-              style={[
-                styles.propertyImagePlaceholder,
-                {
-                  backgroundColor: colors.backgroundSecondary,
-                  borderRadius: borderRadius.md,
-                },
-              ]}
-            />
-          )}
-          <View style={[styles.propertyDetails, { marginLeft: spacing.md }]}>
-            <Label
-              variant="primary"
-              size="xlarge"
-              weight="bold"
-              style={{ marginBottom: spacing.xs }}
-            >
-              {property.name}
-            </Label>
-            <Label variant="secondary" size="medium">
-              {i18n.t('properties:details.header.address')}
-            </Label>
-          </View>
-          {property.managers.includes(user.id) && (
-            <TouchableOpacity
-              style={[
-                styles.editButton,
-                {
-                  backgroundColor: colors.backgroundSecondary,
-                  borderRadius: borderRadius.md,
-                  marginTop: spacing.sm,
-                },
-              ]}
-              onPress={handleEditAction}
-            >
-              <IconSymbol name="pencil" size={20} color={colors.text} />
-            </TouchableOpacity>
-          )}
-        </View>
-        <View
-          style={[
-            styles.tabContainer,
-            {
-              marginTop: spacing.lg,
-              borderRadius: borderRadius.lg,
-              padding: spacing.xs,
-            },
-          ]}
-        >
-          {renderTabButton(
-            'records',
-            i18n.t('properties:details.tabs.records'),
-          )}
-          {renderTabButton(
-            'statistics',
-            i18n.t('properties:details.tabs.statistics'),
-          )}
-        </View>
+        <PropertyHeader
+          property={property}
+          canEdit={property.managers.includes(user.id)}
+          onEdit={handleEditAction}
+        />
       </View>
-      {content}
+      <PropertyDetailsContent
+        records={operatingAccountData?.movements || []}
+        account={operatingAccountData?.account || null}
+        onRecordPress={handleRecordItemTap}
+        onAddRecord={handleAddRecord}
+      />
+      <FormModal
+        visible={isAddRecordModalVisible}
+        title={recordModalTitle}
+        onClose={handleRecordCancel}
+        size="default"
+        presentationStyle="pageSheet"
+        animationType="slide"
+      >
+        <RecordCreationForm
+          propertyId={property.id}
+          onSubmitSuccess={handleRecordSuccess}
+          onSubmitError={handleRecordError}
+          onCancel={handleRecordCancel}
+          onTitleChange={setRecordModalTitle}
+        />
+      </FormModal>
       <FormModal
         visible={isEditModalVisible}
         title={i18n.t('properties:form.update.title')}
@@ -319,6 +207,40 @@ export const PropertyDetailsPage = () => {
           onCancel={handleFormCancel}
         />
       </FormModal>
+      <FormModal
+        visible={isEditExpenseModalVisible}
+        title={i18n.t('expenses:form.update')}
+        onClose={handleEditExpenseCancel}
+        size="default"
+        presentationStyle="pageSheet"
+        animationType="slide"
+      >
+        <ExpenseAndMovementForm
+          propertyId={property.id}
+          variant="update"
+          formData={selectedExpenseData || undefined}
+          onSubmitSuccess={handleEditExpenseSuccess}
+          onSubmitError={handleEditExpenseError}
+          onCancel={handleEditExpenseCancel}
+        />
+      </FormModal>
+      <FormModal
+        visible={isEditRentModalVisible}
+        title={i18n.t('rents:form.update')}
+        onClose={handleEditRentCancel}
+        size="default"
+        presentationStyle="pageSheet"
+        animationType="slide"
+      >
+        <RentAndMovementForm
+          propertyId={property.id}
+          variant="update"
+          formData={selectedRentData || undefined}
+          onSubmitSuccess={handleEditRentSuccess}
+          onSubmitError={handleEditRentError}
+          onCancel={handleEditRentCancel}
+        />
+      </FormModal>
     </View>
   )
 }
@@ -330,61 +252,8 @@ const styles = StyleSheet.create({
   propertyHeader: {
     backgroundColor: 'transparent',
   },
-  propertyInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    position: 'relative',
-  },
-  propertyImage: {
-    width: 80,
-    height: 80,
-  },
-  propertyImagePlaceholder: {
-    width: 80,
-    height: 80,
-  },
-  propertyDetails: {
-    flex: 1,
-  },
-  tabContainer: {
-    flexDirection: 'row',
-    backgroundColor: 'rgba(0,0,0,0.05)',
-  },
-  tabButton: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-  },
-  listContainer: {
-    flexGrow: 1,
-  },
-  emptyContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   errorContainer: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  fab: {
-    position: 'absolute',
-    width: 56,
-    height: 56,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
-  },
-  editButton: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    width: 36,
-    height: 36,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -1,0 +1,5 @@
+{
+  "account": "Cuenta",
+  "noOperatingAccount": "No se Encontró Cuenta Operativa",
+  "noOperatingAccountDescription": "Esta propiedad no tiene una cuenta operativa configurada."
+}

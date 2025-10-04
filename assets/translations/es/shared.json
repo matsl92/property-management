@@ -6,5 +6,7 @@
   },
   "actions": {
     "cancel": "Cancelar"
-  }
+  },
+  "period": "Período",
+  "labels": "Etiquetas"
 }
