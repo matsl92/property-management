@@ -45,3 +45,6 @@ google-services.json
 # Native
 android/
 ios/
+
+#LLMs
+.claude/

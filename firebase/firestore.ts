@@ -9,20 +9,18 @@ import {
 } from '@/shared/types/api'
 import {
   collection,
+  CollectionReference,
   doc,
-  FirebaseFirestoreTypes,
+  DocumentReference,
 } from '@react-native-firebase/firestore'
 import { db } from './config'
 
 export const collections = {
-  users: collection(
-    db,
-    CollectionPath.USERS,
-  ) as FirebaseFirestoreTypes.CollectionReference<APIUser>,
+  users: collection(db, CollectionPath.USERS) as CollectionReference<APIUser>,
   properties: collection(
     db,
     CollectionPath.PROPERTIES,
-  ) as FirebaseFirestoreTypes.CollectionReference<APIProperty>,
+  ) as CollectionReference<APIProperty>,
 }
 
 export const subcollections = {
@@ -30,37 +28,33 @@ export const subcollections = {
     collection(
       db,
       `${CollectionPath.PROPERTIES}/${propertyId}/${SubcollectionPath.ACCOUNTS}`,
-    ) as FirebaseFirestoreTypes.CollectionReference<APIAccount>,
+    ) as CollectionReference<APIAccount>,
   movements: (propertyId: string) =>
     collection(
       db,
       `${CollectionPath.PROPERTIES}/${propertyId}/${SubcollectionPath.MOVEMENTS}`,
-    ) as FirebaseFirestoreTypes.CollectionReference<APIMovement>,
+    ) as CollectionReference<APIMovement>,
   expenses: (propertyId: string) =>
     collection(
       db,
       `${CollectionPath.PROPERTIES}/${propertyId}/${SubcollectionPath.EXPENSES}`,
-    ) as FirebaseFirestoreTypes.CollectionReference<APIExpense>,
+    ) as CollectionReference<APIExpense>,
   rents: (propertyId: string) =>
     collection(
       db,
       `${CollectionPath.PROPERTIES}/${propertyId}/${SubcollectionPath.RENTS}`,
-    ) as FirebaseFirestoreTypes.CollectionReference<APIRent>,
+    ) as CollectionReference<APIRent>,
 }
 
 export const docs = {
   user: (userId: string) =>
-    doc(
-      db,
-      CollectionPath.USERS,
-      userId,
-    ) as FirebaseFirestoreTypes.DocumentReference<APIUser>,
+    doc(db, CollectionPath.USERS, userId) as DocumentReference<APIUser>,
   property: (propertyId: string) =>
     doc(
       db,
       CollectionPath.PROPERTIES,
       propertyId,
-    ) as FirebaseFirestoreTypes.DocumentReference<APIProperty>,
+    ) as DocumentReference<APIProperty>,
 }
 
 export const subdocs = {
@@ -68,20 +62,20 @@ export const subdocs = {
     doc(
       db,
       `${CollectionPath.PROPERTIES}/${propertyId}/${SubcollectionPath.ACCOUNTS}/${accountId}`,
-    ) as FirebaseFirestoreTypes.DocumentReference<APIAccount>,
+    ) as DocumentReference<APIAccount>,
   movement: (propertyId: string, movementId: string) =>
     doc(
       db,
       `${CollectionPath.PROPERTIES}/${propertyId}/${SubcollectionPath.MOVEMENTS}/${movementId}`,
-    ) as FirebaseFirestoreTypes.DocumentReference<APIMovement>,
+    ) as DocumentReference<APIMovement>,
   expense: (propertyId: string, expenseId: string) =>
     doc(
       db,
       `${CollectionPath.PROPERTIES}/${propertyId}/${SubcollectionPath.EXPENSES}/${expenseId}`,
-    ) as FirebaseFirestoreTypes.DocumentReference<APIExpense>,
+    ) as DocumentReference<APIExpense>,
   rent: (propertyId: string, rentId: string) =>
     doc(
       db,
       `${CollectionPath.PROPERTIES}/${propertyId}/${SubcollectionPath.RENTS}/${rentId}`,
-    ) as FirebaseFirestoreTypes.DocumentReference<APIRent>,
+    ) as DocumentReference<APIRent>,
 }
