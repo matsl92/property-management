@@ -17,7 +17,7 @@ This is a React Native property management app built with Expo Router for naviga
 
 ### Core Structure
 
-- **App Router**: Uses Expo Router v5 with file-based routing in the `app/` directory
+- **App Router**: Uses Expo Router v55 with file-based routing in the `app/` directory
 - **Authentication Flow**: Protected routes redirect to sign-in when unauthenticated
 - **State Management**: React Context for user state, no external state management library
 - **Firebase Integration**: Uses React Native Firebase for authentication and Firestore database
@@ -73,7 +73,7 @@ All models have both API types (with timestamps as numbers) and domain types (wi
 - **Functions**: Prefer arrow functions over function declarations (enforced by Cursor rules)
 - **TypeScript**: Strict typing with separate API and domain model types
 - **Imports**: Use absolute imports with `@/` alias for src-relative paths
-- **Firebase**: Use React Native Firebase v6+ (not web SDK)
+- **Firebase**: Use React Native Firebase v24 (not web SDK)
 
 ### Database Structure
 
@@ -81,7 +81,7 @@ Firestore collections are organized around the domain models with document refer
 
 ### Development Notes
 
-- Uses Expo SDK 53 with React Native 0.79.5
+- Uses Expo SDK 55 with React Native 0.83.6 and React 19.2
 - Supports iOS, Android, and web platforms
 - Firebase project configured with iOS/Android platform-specific config files
 - Yarn as package manager (yarn.lock present)
